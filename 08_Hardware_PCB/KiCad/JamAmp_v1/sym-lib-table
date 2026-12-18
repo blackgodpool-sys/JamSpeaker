@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "JamAmp")(type "KiCad")(uri "${KIPRJMOD}/library/JamAmp.kicad_sym")(options "")(descr "สัญลักษณ์เฉพาะของโปรเจกต์ JamAmp"))
+)

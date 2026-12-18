@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 900" width="1020" height="900" font-family="Segoe UI, Tahoma, sans-serif">
+<rect width="1020" height="900" fill="#ffffff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="510" y="40" text-anchor="middle" font-size="21" font-weight="600" fill="#16202e">ลำดับขั้นตอนการทดลองวัด Latency — ESP32 bt_combo</text>
+<rect x="340" y="70" width="340" height="78" rx="9" fill="#f1f4f8" stroke="#94a3b8" stroke-width="1.8"/>
+<text id="t_prep" x="356" y="96" font-size="15" font-weight="600" fill="#16202e">1 · เตรียมระบบ</text>
+<text id="b_prep_0" x="356" y="118" font-size="12.5" fill="#5b6b80">flash bt_combo · จับคู่ Classic (เสียง) + BLE (ปุ่ม)</text>
+<text id="b_prep_1" x="356" y="137" font-size="12.5" fill="#5b6b80">ปิด monitor แล้วต่อหน้าเว็บที่ 115200</text>
+<rect x="340" y="190" width="340" height="86" rx="9" fill="#eaf2fb" stroke="#2b6ba8" stroke-width="1.8"/>
+<text id="t_sync" x="356" y="216" font-size="15" font-weight="600" fill="#2b6ba8">2 · Sync clock  (บังคับ)</text>
+<text id="b_sync_0" x="356" y="238" font-size="12.5" fill="#5b6b80">PING/PONG × 60 → เอา RTT ต่ำสุดคำนวณ offset</text>
+<text id="b_sync_1" x="356" y="257" font-size="12.5" fill="#5b6b80">ได้ค่า uncertainty = minRTT/2 ← ต้องรายงานคู่ผลเสมอ</text>
+<rect x="60" y="330" width="400" height="104" rx="9" fill="#e7f5ee" stroke="#1f7a54" stroke-width="1.8"/>
+<text id="t_inp" x="76" y="356" font-size="15" font-weight="600" fill="#1f7a54">3A · Input Latency (BLE HID)</text>
+<text id="b_inp_0" x="76" y="378" font-size="12.5" fill="#5b6b80">FIRE &lt;n&gt; &lt;gap&gt; &lt;jitter&gt; — ESP32 ยิงเอง ไม่ต้องกดมือ</text>
+<text id="b_inp_1" x="76" y="397" font-size="12.5" fill="#5b6b80">สแตมป์ µs ตอน trigger → HID → keydown ที่ PC</text>
+<text id="b_inp_2" x="76" y="416" font-size="12.5" fill="#5b6b80">คีย์วน F13–F24 : ช่องว่าง = report ที่หาย</text>
+<rect x="560" y="330" width="400" height="104" rx="9" fill="#fdf3e0" stroke="#8a5a08" stroke-width="1.8"/>
+<text id="t_aud" x="576" y="356" font-size="15" font-weight="600" fill="#8a5a08">3B · Audio Latency (A2DP)</text>
+<text id="b_aud_0" x="576" y="378" font-size="12.5" fill="#5b6b80">LAT ON — ตรวจ transient เดียวกันสองจุด</text>
+<text id="b_aud_1" x="576" y="397" font-size="12.5" fill="#5b6b80">AIN (หลัง decode) → AOUT (เข้า I2S DMA)</text>
+<text id="b_aud_2" x="576" y="416" font-size="12.5" fill="#5b6b80">app → DAC = AOUT + dma_ms  ไม่ต้องใช้ไมค์</text>
+<rect x="60" y="462" width="400" height="92" rx="9" fill="#ffffff" stroke="#1f7a54" stroke-width="1.8"/>
+<text id="t_inpr" x="76" y="488" font-size="15" font-weight="600" fill="#1f7a54">เงื่อนไขที่ต้องรัน</text>
+<text id="b_inpr_0" x="76" y="510" font-size="12.5" fill="#5b6b80">1 s / 50 ms / 10 ms  × 100–200 ครั้ง</text>
+<text id="b_inpr_1" x="76" y="529" font-size="12.5" fill="#5b6b80">gap สุ่ม = วัดการกระจาย · gap คงที่ = วัด loss</text>
+<text id="b_inpr_2" x="76" y="548" font-size="12.5" fill="#5b6b80">ควบคุม: จอย USB มีสาย (พื้นของชุดวัด)</text>
+<rect x="560" y="462" width="400" height="92" rx="9" fill="#ffffff" stroke="#8a5a08" stroke-width="1.8"/>
+<text id="t_audr" x="576" y="488" font-size="15" font-weight="600" fill="#8a5a08">เงื่อนไขที่ต้องรัน</text>
+<text id="b_audr_0" x="576" y="510" font-size="12.5" fill="#5b6b80">cold (คลิกบนความเงียบ) vs steady (มี dither)</text>
+<text id="b_audr_1" x="576" y="529" font-size="12.5" fill="#5b6b80">× 50 ครั้ง · gap 900 ms + สุ่ม</text>
+<text id="b_audr_2" x="576" y="548" font-size="12.5" fill="#5b6b80">ควบคุม: ลำโพงมีสาย 3.5 mm</text>
+<rect x="310" y="596" width="400" height="86" rx="9" fill="#eaf2fb" stroke="#2b6ba8" stroke-width="1.8"/>
+<text id="t_csv" x="326" y="622" font-size="15" font-weight="600" fill="#2b6ba8">4 · Export CSV</text>
+<text id="b_csv_0" x="326" y="644" font-size="12.5" fill="#5b6b80">average · median · p95 · p99 · sd · loss %</text>
+<text id="b_csv_1" x="326" y="663" font-size="12.5" fill="#5b6b80">ไฟล์แนบเงื่อนไขการรันไว้ในหัวตารางให้ทำซ้ำได้</text>
+<rect x="310" y="712" width="400" height="92" rx="9" fill="#f1f4f8" stroke="#94a3b8" stroke-width="1.8"/>
+<text id="t_valid" x="326" y="738" font-size="15" font-weight="600" fill="#16202e">5 · ตรวจความสมเหตุสมผล</text>
+<text id="b_valid_0" x="326" y="760" font-size="12.5" fill="#5b6b80">ABA: รันเงื่อนไขควบคุมซ้ำ ถ้าต่างกัน → ทิ้งทั้ง session</text>
+<text id="b_valid_1" x="326" y="779" font-size="12.5" fill="#5b6b80">sync นาฬิกาใหม่ทุก 10 นาที</text>
+<text id="b_valid_2" x="326" y="798" font-size="12.5" fill="#5b6b80">histogram สองยอด = ส่งซ้ำ ไม่ใช่ noise</text>
+<path d="M510,148 L510,190" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M510,276 L510,300" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M510,300 V315.0 H260 V330" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M510,300 V315.0 H760 V330" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M260,434 L260,462" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M760,434 L760,462" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M260,554 V575.0 H510 V596" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M760,554 V575.0 H510 V596" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M510,682 L510,712" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+</svg>

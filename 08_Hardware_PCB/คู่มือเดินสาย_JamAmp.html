@@ -1,0 +1,554 @@
+<title>ผังเดินสาย JamAmp</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  /* ผังบอร์ดตามสเกลจริงเป็นพระเอก กดเลือกดูสายทีละกลุ่มหรือไล่ทีละเส้นได้
+     โทนทองแดงกับเทาอมฟ้า มาจากสีลายทองแดงบนแผ่นปรินต์ */
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-2: #e8ecf2;
+    --board: #1d6b4f;         /* สีเขียวแผ่นปรินต์ */
+    --board-ink: #eaf3ee;
+    --ink: #1b2430;
+    --ink-soft: #596677;
+    --line: #c7d0db;
+    --copper: #a85a1c;
+    --w-pos: #d23a2f;
+    --w-gnd: #2b3440;
+    --w-33: #c87718;
+    --w-i2s: #1f72c0;
+    --w-btn: #2a8449;
+    --w-tft: #7a4cb8;
+    --w-spk: #9c5f22;
+    --warn: #b3591a;
+    --font-body: "IBM Plex Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111720; --surface: #1a212b; --surface-2: #222b37;
+      --board: #15543e; --board-ink: #dcebe3;
+      --ink: #e7edf4; --ink-soft: #9aa8b9; --line: #334050; --copper: #e08a4a;
+      --w-pos: #f4675b; --w-gnd: #c9d4e1; --w-33: #eca954;
+      --w-i2s: #6cb0ea; --w-btn: #5ec581; --w-tft: #b28ce8; --w-spk: #cf9a62;
+      --warn: #eca954; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111720; --surface: #1a212b; --surface-2: #222b37;
+    --board: #15543e; --board-ink: #dcebe3;
+    --ink: #e7edf4; --ink-soft: #9aa8b9; --line: #334050; --copper: #e08a4a;
+    --w-pos: #f4675b; --w-gnd: #c9d4e1; --w-33: #eca954;
+    --w-i2s: #6cb0ea; --w-btn: #5ec581; --w-tft: #b28ce8; --w-spk: #cf9a62;
+    --warn: #eca954; color-scheme: dark;
+  }
+
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.6; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.25; margin: 0 0 6px; text-wrap: balance; }
+  .sub { color: var(--ink-soft); margin: 0 0 18px; max-width: 70ch; }
+  .meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft);
+          text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 4px; }
+  h2 { font-size: 1.25rem; margin: 40px 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  h2 .n { font-family: var(--font-mono); font-size: 0.82rem; color: var(--copper); }
+  h3 { font-size: 1rem; margin: 24px 0 8px; }
+  p { margin: 0 0 12px; max-width: 70ch; }
+
+  figure { margin: 16px 0 8px; background: var(--surface); border: 1px solid var(--line);
+           border-radius: 10px; padding: 12px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; max-width: 100%; height: auto; color: var(--ink); }
+  figcaption { font-size: 0.85rem; color: var(--ink-soft); margin-top: 10px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 0; }
+  .controls .grp { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: inherit; font-size: 0.84rem; border: 1px solid var(--line); background: var(--surface);
+          color: var(--ink); border-radius: 999px; padding: 4px 12px; cursor: pointer;
+          display: inline-flex; align-items: center; gap: 6px; }
+  .chip[aria-pressed="false"] { opacity: 0.45; }
+  .chip i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .stepper { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .stepper button { font: inherit; font-size: 0.84rem; background: var(--surface); color: var(--ink);
+                    border: 1px solid var(--line); border-radius: 6px; padding: 4px 11px; cursor: pointer; }
+  .stepper button:hover { border-color: var(--copper); }
+  .readout { background: var(--surface-2); border-left: 3px solid var(--copper); border-radius: 0 8px 8px 0;
+             padding: 10px 14px; margin: 12px 0 0; font-size: 0.92rem; min-height: 3.2em; }
+  .readout b { font-family: var(--font-mono); }
+  .readout .hint { color: var(--ink-soft); font-size: 0.86rem; }
+
+  .wire { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .wire.dim { opacity: 0.16; }
+  .wire.hot { stroke-width: 5; }
+  .hidden { display: none; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 0.89rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 600; }
+  td.num { font-family: var(--font-mono); color: var(--ink-soft); width: 2.2rem; }
+  td.pin { font-family: var(--font-mono); }
+  td.chk { width: 32px; } td.dot { width: 24px; }
+  tr:has(input:checked) td { color: var(--ink-soft); text-decoration: line-through; }
+  input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--copper); }
+  .dot span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -2px; }
+  .note { background: var(--surface-2); border-left: 3px solid var(--copper); border-radius: 0 8px 8px 0;
+          padding: 12px 14px; margin: 16px 0; }
+  .note.danger { border-left-color: var(--w-pos); }
+  .note p:last-child { margin-bottom: 0; }
+  .cnt { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft); }
+  code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+         border-bottom: 1px solid var(--line); padding: 8px 20px; display: flex; gap: 14px;
+         align-items: center; font-size: 0.86rem; }
+  .bar strong { font-family: var(--font-mono); color: var(--copper); }
+  button.reset { font: inherit; font-size: 0.84rem; background: var(--surface); color: var(--ink);
+                 border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+  @media (max-width: 560px) { .stepper { margin-left: 0; } }
+</style>
+
+<div class="bar">
+  <span>ติ๊กแล้ว <strong id="done">0</strong> จาก <strong id="total">0</strong> เส้น</span>
+  <button class="reset" id="reset" type="button">ล้างเครื่องหมาย</button>
+</div>
+
+<div class="wrap">
+  <p class="meta">JamAmp v1 · บอร์ดไข่ปลา 7 × 15 ซม. · 9 ตุลาคม 2026</p>
+  <h1>ผังเดินสาย JamAmp</h1>
+  <p class="sub">ผังด้านล่างวาดตามสเกลจริงบนพื้นที่ 70 × 150 มม. ซึ่งเท่ากับ 27 × 59 รู ทุกกล่องมีขนาดเท่าของจริง กดปุ่มสีเพื่อเลือกดูสายทีละกลุ่ม หรือกดไล่ทีละเส้นเพื่อเดินสายตามไปพร้อมกัน</p>
+
+  <h2><span class="n">ผังบอร์ด</span> วางอะไรไว้ที่ไหน</h2>
+  <figure>
+    <div class="scroll">
+      <svg id="board" viewBox="0 0 660 340" role="img" aria-label="ผังบอร์ดไข่ปลา 70 คูณ 150 มิลลิเมตร วาง ESP32 DevKit ที่ซ้ายโดยให้ด้านเสาอากาศออกนอกบอร์ด แอมป์ MAX98357A สองตัวกลางบอร์ด ตัวเก็บประจุ 1000 ไมโครฟารัดอยู่ระหว่างแอมป์สองตัว โมดูลลดแรงดันอยู่ล่างซ้ายห่างจากสายเสียง และเทอร์มินัลลำโพงอยู่ขอบขวา">
+        <defs>
+          <pattern id="holes" width="10.16" height="10.16" patternUnits="userSpaceOnUse">
+            <circle cx="5.08" cy="5.08" r="1.5" fill="#ffffff" opacity="0.22"/>
+          </pattern>
+        </defs>
+
+        <!-- แผ่นบอร์ด 150 x 70 มม. ที่ 4 พิกเซลต่อมิลลิเมตร -->
+        <rect x="30" y="30" width="600" height="280" rx="5" fill="var(--board)"/>
+        <rect x="30" y="30" width="600" height="280" fill="url(#holes)"/>
+
+        <!-- ไม้บรรทัด -->
+        <g font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">
+          <text x="330" y="330" text-anchor="middle">150 มม. = 59 รู</text>
+          <text x="18" y="174" text-anchor="middle" transform="rotate(-90 18 174)">70 มม. = 27 รู</text>
+          <line x1="30" y1="318" x2="630" y2="318" stroke="currentColor" stroke-width="0.8"/>
+          <line x1="22" y1="30" x2="22" y2="310" stroke="currentColor" stroke-width="0.8"/>
+        </g>
+
+        <!-- โซนเสาอากาศ -->
+        <rect x="46" y="38" width="88" height="144" fill="none" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <text x="90" y="52" text-anchor="middle" font-size="9.5" fill="var(--warn)">โซนเสาอากาศ</text>
+        <text x="90" y="174" text-anchor="middle" font-size="9.5" fill="var(--warn)">ห้ามเดินสายผ่าน</text>
+
+        <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11">
+          <!-- ESP32 DevKit 52 x 28 มม. -->
+          <rect x="70" y="54" width="208" height="112" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+          <text x="186" y="98" text-anchor="middle" font-size="12">ESP32 DevKit V1</text>
+          <text x="186" y="114" text-anchor="middle" font-size="9.5" fill="var(--ink-soft)">52 x 28 มม.</text>
+          <text x="186" y="128" text-anchor="middle" font-size="9.5" fill="var(--ink-soft)">USB อยู่ขวา เสาอากาศอยู่ซ้าย</text>
+          <g fill="var(--copper)">
+            <circle cx="130" cy="59" r="2"/><circle cx="140" cy="59" r="2"/><circle cx="150" cy="59" r="2"/>
+            <circle cx="160" cy="59" r="2"/><circle cx="170" cy="59" r="2"/><circle cx="181" cy="59" r="2"/>
+            <circle cx="191" cy="59" r="2"/><circle cx="201" cy="59" r="2"/><circle cx="211" cy="59" r="2"/>
+            <circle cx="221" cy="59" r="2"/><circle cx="231" cy="59" r="2"/><circle cx="242" cy="59" r="2"/>
+            <circle cx="252" cy="59" r="2"/><circle cx="262" cy="59" r="2"/><circle cx="272" cy="59" r="2"/>
+            <circle cx="130" cy="161" r="2"/><circle cx="140" cy="161" r="2"/><circle cx="150" cy="161" r="2"/>
+            <circle cx="160" cy="161" r="2"/><circle cx="170" cy="161" r="2"/><circle cx="181" cy="161" r="2"/>
+            <circle cx="191" cy="161" r="2"/><circle cx="201" cy="161" r="2"/><circle cx="211" cy="161" r="2"/>
+            <circle cx="221" cy="161" r="2"/><circle cx="231" cy="161" r="2"/><circle cx="242" cy="161" r="2"/>
+            <circle cx="252" cy="161" r="2"/><circle cx="262" cy="161" r="2"/><circle cx="272" cy="161" r="2"/>
+          </g>
+          <text x="282" y="56" font-size="9" fill="var(--ink-soft)">แถวบน</text>
+          <text x="282" y="172" font-size="9" fill="var(--ink-soft)">แถวล่าง</text>
+
+          <!-- แอมป์ซ้าย 18 x 20 มม. -->
+          <rect x="318" y="54" width="72" height="80" rx="4" fill="var(--surface)" stroke="currentColor"/>
+          <text x="354" y="88" text-anchor="middle" font-size="11">แอมป์ซ้าย</text>
+          <text x="354" y="103" text-anchor="middle" font-size="9" fill="var(--ink-soft)">MAX98357A</text>
+          <text x="354" y="116" text-anchor="middle" font-size="9" fill="var(--ink-soft)">18 x 20 มม.</text>
+          <g fill="var(--copper)">
+            <circle cx="318" cy="58" r="2"/><circle cx="318" cy="68" r="2"/><circle cx="318" cy="78" r="2"/>
+            <circle cx="318" cy="88" r="2"/><circle cx="318" cy="98" r="2"/><circle cx="318" cy="109" r="2"/>
+            <circle cx="318" cy="119" r="2"/>
+          </g>
+          <!-- แอมป์ขวา -->
+          <rect x="318" y="150" width="72" height="80" rx="4" fill="var(--surface)" stroke="currentColor"/>
+          <text x="354" y="184" text-anchor="middle" font-size="11">แอมป์ขวา</text>
+          <text x="354" y="199" text-anchor="middle" font-size="9" fill="var(--ink-soft)">MAX98357A</text>
+          <text x="354" y="212" text-anchor="middle" font-size="9" fill="var(--ink-soft)">18 x 20 มม.</text>
+          <g fill="var(--copper)">
+            <circle cx="318" cy="154" r="2"/><circle cx="318" cy="164" r="2"/><circle cx="318" cy="174" r="2"/>
+            <circle cx="318" cy="184" r="2"/><circle cx="318" cy="195" r="2"/><circle cx="318" cy="205" r="2"/>
+            <circle cx="318" cy="215" r="2"/>
+          </g>
+
+          <!-- C3 1000uF -->
+          <circle cx="426" cy="142" r="20" fill="var(--surface)" stroke="var(--w-pos)" stroke-width="1.6"/>
+          <text x="426" y="140" text-anchor="middle" font-size="9.5">C3</text>
+          <text x="426" y="152" text-anchor="middle" font-size="8.5" fill="var(--ink-soft)">1000µF</text>
+
+          <!-- C5 / C7 -->
+          <circle cx="408" cy="78" r="12" fill="var(--surface)" stroke="currentColor"/>
+          <text x="408" y="81" text-anchor="middle" font-size="8">C5</text>
+          <circle cx="408" cy="206" r="12" fill="var(--surface)" stroke="currentColor"/>
+          <text x="408" y="209" text-anchor="middle" font-size="8">C7</text>
+
+          <!-- เทอร์มินัลลำโพง -->
+          <rect x="558" y="54" width="56" height="56" rx="4" fill="var(--surface)" stroke="var(--w-spk)" stroke-width="1.4"/>
+          <text x="586" y="78" text-anchor="middle" font-size="10" fill="var(--w-spk)">ลำโพง</text>
+          <text x="586" y="92" text-anchor="middle" font-size="10" fill="var(--w-spk)">ซ้าย</text>
+          <rect x="558" y="150" width="56" height="56" rx="4" fill="var(--surface)" stroke="var(--w-spk)" stroke-width="1.4"/>
+          <text x="586" y="174" text-anchor="middle" font-size="10" fill="var(--w-spk)">ลำโพง</text>
+          <text x="586" y="188" text-anchor="middle" font-size="10" fill="var(--w-spk)">ขวา</text>
+
+          <!-- หมุดต่อจอกับปุ่ม -->
+          <rect x="134" y="206" width="92" height="24" rx="3" fill="var(--surface)" stroke="var(--w-tft)" stroke-dasharray="4 3"/>
+          <text x="180" y="222" text-anchor="middle" font-size="9.5" fill="var(--w-tft)">หมุดต่อจอ 9 ขา</text>
+          <rect x="238" y="206" width="72" height="24" rx="3" fill="var(--surface)" stroke="var(--w-btn)"/>
+          <text x="274" y="222" text-anchor="middle" font-size="9.5" fill="var(--w-btn)">หมุดต่อปุ่ม</text>
+
+          <!-- โมดูลลดแรงดัน -->
+          <rect x="270" y="246" width="88" height="56" rx="4" fill="var(--surface)" stroke="var(--w-pos)" stroke-width="1.6"/>
+          <text x="314" y="268" text-anchor="middle" font-size="10.5">โมดูลลดแรงดัน</text>
+          <text x="314" y="282" text-anchor="middle" font-size="9" fill="var(--ink-soft)">22 x 17 มม.</text>
+          <text x="314" y="295" text-anchor="middle" font-size="8.5" fill="var(--warn)">ห่างสายเสียง 45 มม.</text>
+          <g fill="var(--copper)">
+            <circle cx="280" cy="246" r="2"/><circle cx="294" cy="246" r="2"/>
+            <circle cx="330" cy="246" r="2"/><circle cx="344" cy="246" r="2"/>
+          </g>
+          <text x="287" y="242" text-anchor="middle" font-size="8" fill="var(--ink-soft)">IN</text>
+          <text x="337" y="242" text-anchor="middle" font-size="8" fill="var(--ink-soft)">OUT</text>
+
+          <!-- C1 C2 -->
+          <circle cx="374" cy="262" r="12" fill="var(--surface)" stroke="currentColor"/>
+          <text x="374" y="265" text-anchor="middle" font-size="8">C1</text>
+          <rect x="366" y="282" width="18" height="12" rx="2" fill="var(--surface)" stroke="currentColor"/>
+          <text x="375" y="291" text-anchor="middle" font-size="7.5">C2</text>
+
+          <!-- D1 + JP1 -->
+          <rect x="430" y="254" width="64" height="32" rx="3" fill="var(--surface)" stroke="var(--w-pos)"/>
+          <text x="462" y="268" text-anchor="middle" font-size="9.5">D1 + JP1</text>
+          <text x="462" y="280" text-anchor="middle" font-size="8" fill="var(--warn)">ถอดก่อนเสียบ USB</text>
+
+          <!-- ขั้วแบต F1 SW -->
+          <rect x="62" y="246" width="56" height="56" rx="4" fill="var(--surface)" stroke="currentColor"/>
+          <text x="90" y="268" text-anchor="middle" font-size="9.5">ขั้วแบต</text>
+          <text x="90" y="282" text-anchor="middle" font-size="8.5" fill="var(--ink-soft)">2S 7.4 V</text>
+          <rect x="134" y="262" width="56" height="24" rx="3" fill="var(--surface)" stroke="currentColor"/>
+          <text x="162" y="278" text-anchor="middle" font-size="9.5">F1 ฟิวส์</text>
+          <rect x="206" y="254" width="40" height="32" rx="3" fill="var(--surface)" stroke="currentColor"/>
+          <text x="226" y="268" text-anchor="middle" font-size="9">หมุด</text>
+          <text x="226" y="280" text-anchor="middle" font-size="9">สวิตช์</text>
+
+          <!-- จุดวัด -->
+          <g fill="var(--surface)" stroke="currentColor">
+            <circle cx="534" cy="42" r="5"/><circle cx="558" cy="42" r="5"/>
+            <circle cx="582" cy="42" r="5"/><circle cx="606" cy="42" r="5"/>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="7.5" fill="var(--ink-soft)" text-anchor="middle">
+            <text x="534" y="34">5V</text><text x="558" y="34">BAT</text>
+            <text x="582" y="34">GND</text><text x="606" y="34">3V3</text>
+          </g>
+
+          <!-- รางไฟสองราง -->
+          <line x1="330" y1="222" x2="622" y2="222" stroke="var(--w-pos)" stroke-width="4"/>
+          <text x="628" y="220" font-size="9" fill="var(--w-pos)" text-anchor="end" dy="-6">ราง 5 V</text>
+          <line x1="54" y1="236" x2="622" y2="236" stroke="var(--w-gnd)" stroke-width="4"/>
+          <text x="58" y="250" font-size="9" fill="var(--w-gnd)">รางกราวนด์ เดินยาวตลอดบอร์ด</text>
+        </g>
+
+        <!-- ===== สายทั้งหมด ===== -->
+        <g id="wires" stroke-width="2.6">
+          <!-- ไฟเลี้ยง -->
+          <path class="wire" data-g="pwr" data-from="ขั้วแบต ขั้วบวก" data-to="F1 ฟิวส์" data-note="สายหนา AWG20" stroke="var(--w-pos)" d="M118 274 H134"/>
+          <path class="wire" data-g="pwr" data-from="F1 ฟิวส์" data-to="หมุดสวิตช์" data-note="สวิตช์อยู่หน้ากล่อง เดินสายออกไป" stroke="var(--w-pos)" d="M190 274 H206"/>
+          <path class="wire" data-g="pwr" data-from="หมุดสวิตช์" data-to="โมดูลลดแรงดัน IN+" data-note="เลี่ยงใต้โมดูล เดินอ้อมด้านล่าง" stroke="var(--w-pos)" d="M246 270 H258 V306 H280 V248"/>
+          <path class="wire" data-g="pwr" data-from="ขั้วแบต ขั้วลบ" data-to="รางกราวนด์" data-note="" stroke="var(--w-gnd)" d="M90 246 V236"/>
+          <path class="wire" data-g="pwr" data-from="โมดูลลดแรงดัน IN−" data-to="รางกราวนด์" data-note="" stroke="var(--w-gnd)" d="M294 246 V236"/>
+          <path class="wire" data-g="pwr" data-from="โมดูลลดแรงดัน OUT+" data-to="ราง 5 V" data-note="ปรับให้ได้ 5.00 V ก่อนต่อโหลด" stroke="var(--w-pos)" d="M330 246 V222"/>
+          <path class="wire" data-g="pwr" data-from="โมดูลลดแรงดัน OUT−" data-to="รางกราวนด์" data-note="" stroke="var(--w-gnd)" d="M344 246 V238"/>
+          <path class="wire" data-g="pwr" data-from="C3 ขั้วบวก" data-to="ราง 5 V" data-note="C3 คือตัวที่จ่ายกระแสช่วงเบสกระแทก" stroke="var(--w-pos)" d="M430 161 V222"/>
+          <path class="wire" data-g="pwr" data-from="C3 ขั้วลบ" data-to="รางกราวนด์" data-note="" stroke="var(--w-gnd)" d="M416 158 V236"/>
+          <path class="wire" data-g="pwr" data-from="ราง 5 V" data-to="D1 + JP1" data-note="แถบคาดบน D1 คือขาแคโทด หันไปทาง DevKit" stroke="var(--w-pos)" d="M470 222 V254"/>
+          <path class="wire" data-g="pwr" data-from="JP1" data-to="DevKit ขา VIN (แถวล่าง ปลายฝั่ง USB)" data-note="ถอด JP1 ก่อนเสียบ USB ทุกครั้ง" stroke="var(--w-pos)" d="M434 254 V214 H272 V163"/>
+          <path class="wire" data-g="pwr" data-from="DevKit ขา GND (แถวล่าง)" data-to="รางกราวนด์" data-note="ต่อ GND ทั้งสองขาของ DevKit" stroke="var(--w-gnd)" d="M262 163 V236"/>
+          <path class="wire" data-g="pwr" data-from="ราง 5 V" data-to="แอมป์ซ้าย VIN" data-note="ผ่าน C5 ที่ติดชิดขาโมดูล" stroke="var(--w-pos)" d="M300 222 V109 H318"/>
+          <path class="wire" data-g="pwr" data-from="รางกราวนด์" data-to="แอมป์ซ้าย GND" data-note="" stroke="var(--w-gnd)" d="M292 236 V119 H318"/>
+          <path class="wire" data-g="pwr" data-from="ราง 5 V" data-to="แอมป์ขวา VIN" data-note="ผ่าน C7 ที่ติดชิดขาโมดูล" stroke="var(--w-pos)" d="M306 222 V205 H318"/>
+          <path class="wire" data-g="pwr" data-from="รางกราวนด์" data-to="แอมป์ขวา GND" data-note="" stroke="var(--w-gnd)" d="M298 236 V215 H318"/>
+          <path class="wire" data-g="pwr" data-from="แอมป์ซ้าย SD" data-to="R1 10kΩ ไปราง 5 V" data-note="ทำให้ขา SD ได้ 4.5 V = เลือกช่องซ้าย" stroke="var(--w-pos)" d="M318 98 H308 V222"/>
+          <path class="wire" data-g="pwr" data-from="แอมป์ขวา SD" data-to="R2 1MΩ ไปราง 5 V" data-note="ทำให้ขา SD ได้ 0.44 V = เลือกช่องขวา" stroke="var(--w-pos)" d="M318 195 H312 V222"/>
+
+          <!-- สัญญาณเสียง -->
+          <path class="wire" data-g="i2s" data-from="DevKit ขา 25" data-to="DIN ของแอมป์ทั้งสองตัว" data-note="ยาวไม่เกิน 10 ซม. และอยู่ห่างโมดูลลดแรงดัน" stroke="var(--w-i2s)" d="M262 57 V46 H304 V58 H318 M304 58 V154 H318"/>
+          <path class="wire" data-g="i2s" data-from="DevKit ขา 26" data-to="BCLK ของแอมป์ทั้งสองตัว" data-note="เดินคู่ไปกับ LRC" stroke="var(--w-i2s)" d="M252 57 V42 H300 V68 H318 M300 68 V164 H318"/>
+          <path class="wire" data-g="i2s" data-from="DevKit ขา 27" data-to="LRC ของแอมป์ทั้งสองตัว" data-note="" stroke="var(--w-i2s)" d="M242 57 V38 H296 V78 H318 M296 78 V174 H318"/>
+
+          <!-- ลำโพง -->
+          <path class="wire" data-g="spk" data-from="แอมป์ซ้าย OUT+" data-to="เทอร์มินัลลำโพงซ้าย ขา 1" data-note="บิดสายคู่กันตลอดเส้น" stroke="var(--w-spk)" d="M390 78 H470 V70 H558"/>
+          <path class="wire" data-g="spk" data-from="แอมป์ซ้าย OUT−" data-to="เทอร์มินัลลำโพงซ้าย ขา 2" data-note="" stroke="var(--w-spk)" d="M390 88 H480 V94 H558"/>
+          <path class="wire" data-g="spk" data-from="แอมป์ขวา OUT+" data-to="เทอร์มินัลลำโพงขวา ขา 1" data-note="" stroke="var(--w-spk)" d="M390 174 H470 V166 H558"/>
+          <path class="wire" data-g="spk" data-from="แอมป์ขวา OUT−" data-to="เทอร์มินัลลำโพงขวา ขา 2" data-note="" stroke="var(--w-spk)" d="M390 184 H480 V190 H558"/>
+
+          <!-- ปุ่ม -->
+          <path class="wire" data-g="btn" data-from="DevKit ขา 17" data-to="หมุดต่อปุ่ม (W เสียงขึ้น)" data-note="ปุ่มติดหน้ากล่อง เดินสายจากหมุดนี้ออกไป" stroke="var(--w-btn)" d="M191 163 V180 H246 V206"/>
+          <path class="wire" data-g="btn" data-from="DevKit ขา 5" data-to="หมุดต่อปุ่ม (A เพลงก่อนหน้า)" data-note="" stroke="var(--w-btn)" d="M201 163 V184 H256 V206"/>
+          <path class="wire" data-g="btn" data-from="DevKit ขา 18" data-to="หมุดต่อปุ่ม (S เสียงลง)" data-note="" stroke="var(--w-btn)" d="M211 163 V188 H266 V206"/>
+          <path class="wire" data-g="btn" data-from="DevKit ขา 19" data-to="หมุดต่อปุ่ม (D เพลงถัดไป)" data-note="" stroke="var(--w-btn)" d="M221 163 V192 H276 V206"/>
+          <path class="wire" data-g="btn" data-from="DevKit ขา 21" data-to="หมุดต่อปุ่ม (E เล่นหยุด กดค้างเข้าเมนู)" data-note="" stroke="var(--w-btn)" d="M231 163 V196 H286 V206"/>
+          <path class="wire" data-g="btn" data-from="รางกราวนด์" data-to="หมุดต่อปุ่ม ขากราวนด์" data-note="ปุ่มทั้งห้าใช้กราวนด์ร่วมเส้นเดียว" stroke="var(--w-gnd)" d="M300 236 V230 H300 M300 230 H296 V230"/>
+          <path class="wire" data-g="btn" data-from="DevKit ขา 3V3 (แถวล่าง)" data-to="R8–R12 10kΩ ดึงขึ้นทุกปุ่ม" data-note="พร้อม C9–C13 100nF ลงกราวนด์ที่ขาเดียวกัน" stroke="var(--w-33)" d="M140 163 V200 H238 V206"/>
+
+          <!-- จอ -->
+          <path class="wire" data-g="tft" data-from="DevKit ขา 14, 13, 22, 4, 16, 23" data-to="หมุดต่อจอ 6 ขาสัญญาณ" data-note="SCLK, MOSI, CS, DC, RST, MISO ตามรายการสายข้อ 47–52" stroke="var(--w-tft)" d="M150 163 V176 H160 V206"/>
+          <path class="wire" data-g="tft" data-from="DevKit ขา 33" data-to="หมุดต่อจอ BL ผ่าน R7 1kΩ" data-note="ปรับความสว่างด้วย PWM ได้" stroke="var(--w-tft)" d="M160 163 V180 H172 V206"/>
+          <path class="wire" data-g="tft" data-from="DevKit ขา 32 และ 34" data-to="หมุดต่อจอ ทัช CS และ IRQ" data-note="ขา 34 รับสัญญาณเข้าได้เท่านั้น เหมาะกับ IRQ" stroke="var(--w-tft)" d="M170 163 V184 H186 V206"/>
+          <path class="wire" data-g="tft" data-from="ราง 3.3 V และรางกราวนด์" data-to="หมุดต่อจอ ขาไฟเลี้ยง" data-note="ถ้าไฟหลังจอกินเกิน 100 mA ต้องแยกแหล่งจ่าย" stroke="var(--w-33)" d="M130 163 V196 H200 V206"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="controls">
+      <div class="grp" id="groups">
+        <button class="chip" type="button" data-g="pwr" aria-pressed="true"><i style="background:var(--w-pos)"></i>ไฟเลี้ยง 18</button>
+        <button class="chip" type="button" data-g="i2s" aria-pressed="true"><i style="background:var(--w-i2s)"></i>สัญญาณเสียง 3</button>
+        <button class="chip" type="button" data-g="spk" aria-pressed="true"><i style="background:var(--w-spk)"></i>ลำโพง 4</button>
+        <button class="chip" type="button" data-g="btn" aria-pressed="true"><i style="background:var(--w-btn)"></i>ปุ่ม 7</button>
+        <button class="chip" type="button" data-g="tft" aria-pressed="true"><i style="background:var(--w-tft)"></i>จอ 4</button>
+      </div>
+      <div class="stepper">
+        <button id="prev" type="button">ก่อนหน้า</button>
+        <button id="next" type="button">ไล่ทีละเส้น</button>
+        <button id="all" type="button">แสดงทั้งหมด</button>
+      </div>
+    </div>
+    <div class="readout" id="readout">
+      <span class="hint">กด “ไล่ทีละเส้น” แล้วผังจะเน้นสายทีละเส้น พร้อมบอกว่าเส้นนั้นเดินจากไหนไปไหน</span>
+    </div>
+
+    <figcaption>ผังวาดที่สเกล 4 พิกเซลต่อมิลลิเมตร ขนาดของโมดูลทุกตัวเป็นขนาดจริง จุดสีทองแดงคือตำแหน่งขา เส้นทุกเส้นเดินแบบตั้งฉากเหมือนที่เดินบนบอร์ดจริง ตำแหน่งขาของ DevKit ให้ยืนยันกับบอร์ดจริงก่อนตัดสาย</figcaption>
+  </figure>
+
+  <div class="note danger">
+    <p><b>เหตุผลของการวางตำแหน่งแบบนี้ ไม่ใช่วางให้สวย</b></p>
+    <p><b>โมดูลลดแรงดันอยู่มุมล่างซ้าย</b> ห่างจากสายสัญญาณเสียง 45 มม. เพราะมันสวิตช์ที่ความถี่สูงและแผ่สัญญาณรบกวน</p>
+    <p><b>C3 อยู่ระหว่างแอมป์สองตัว</b> ไม่ใช่ชิดโมดูลจ่ายไฟ เพราะจังหวะเบสกระแทกดึงกระแสจากตัวนี้ ถ้าวางไกลสายทองแดงจะกลายเป็นตัวต้านทาน ซึ่งเป็นสาเหตุเดียวกับที่โมดูล LM2587S เดิมแรงดันตกเหลือ 2.5 V</p>
+    <p><b>ด้านเสาอากาศของ ESP32 หันออกนอกบอร์ด</b> และห้ามเดินสายผ่านกรอบเส้นประ ถ้ามีสายพาดผ่าน ระยะบลูทูธจะลดลงชัดเจน</p>
+    <p><b>สายสัญญาณเสียงสามเส้นสั้นที่สุด</b> เพราะ DevKit กับแอมป์อยู่ติดกัน ระยะจากขาถึงขาประมาณ 40 มม.</p>
+  </div>
+
+  <h2><span class="n">ส่วนที่อยู่นอกบอร์ด</span> ติดที่กล่อง ไม่ได้อยู่บนไข่ปลา</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>อุปกรณ์</th><th>ติดที่ไหน</th><th>ต่อกลับมาที่</th></tr></thead>
+    <tbody>
+      <tr><td>แพ็กแบต DC074-2600M (7.4 V 2.6 Ah มีวงจรป้องกันในตัว)</td><td>ในกล่อง</td><td class="pin">ขั้วแบตบนบอร์ด</td></tr>
+      <tr><td>สวิตช์เปิดปิด</td><td>หน้ากล่อง</td><td class="pin">หมุดสวิตช์ 2 ขา</td></tr>
+      <tr><td>ปุ่มกด 5 ปุ่ม</td><td>หน้ากล่อง</td><td class="pin">หมุดต่อปุ่ม</td></tr>
+      <tr><td>โมดูล USB-C PD trigger ตั้ง 12 V + ช่อง USB-C</td><td>ฝาหลัง</td><td class="pin">ขั้วแบต ผ่านฟิวส์ 1 A และไดโอด</td></tr>
+      <tr><td>ลำโพง 4 Ω 3 W สองตัว</td><td>หน้ากล่อง หลังตะแกรง 169.6 x 65.6 มม.</td><td class="pin">เทอร์มินัลลำโพงซ้าย/ขวา</td></tr>
+      <tr><td>จอ TFT (ถ้าทำ)</td><td>หน้ากล่อง ช่องจอของตัวกล่องรุ่น TFT</td><td class="pin">หมุดต่อจอ 9 ขา</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2><span class="n">รายการสาย</span> ไล่ติ๊กทีละเส้น</h2>
+  <p>เรียงตามลำดับที่ควรต่อ ทำกลุ่มแรกให้จบและวัดให้ได้ 5.00 โวลต์ก่อน แล้วจึงต่อกลุ่มถัดไป</p>
+
+  <h3>1. ไฟเลี้ยงและกราวนด์ <span class="cnt">15 เส้น</span></h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th></th><th>#</th><th></th><th>จาก</th><th>ไป</th><th>หมายเหตุ</th></tr></thead>
+    <tbody>
+      <tr><td class="chk"><input type="checkbox" id="w1"></td><td class="num">1</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">ขั้วแบต +</td><td class="pin">F1 ขา 1</td><td>สายหนา AWG20</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w2"></td><td class="num">2</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">F1 ขา 2</td><td class="pin">หมุดสวิตช์ ขา 1</td><td>สวิตช์อยู่หน้ากล่อง</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w3"></td><td class="num">3</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">หมุดสวิตช์ ขา 2</td><td class="pin">โมดูล IN+</td><td>เดินอ้อมใต้โมดูล</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w4"></td><td class="num">4</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">ขั้วแบต −</td><td class="pin">รางกราวนด์</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w5"></td><td class="num">5</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">โมดูล IN−</td><td class="pin">รางกราวนด์</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w6"></td><td class="num">6</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">C1 100 µF</td><td class="pin">คร่อม IN+ กับกราวนด์</td><td>ขั้วบวกไป IN+</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w7"></td><td class="num">7</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">C2 100 nF</td><td class="pin">คร่อม IN+ กับกราวนด์</td><td>ไม่มีขั้ว</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w8"></td><td class="num">8</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">โมดูล OUT+</td><td class="pin">ราง 5 V</td><td>ตั้ง 5.00 V ก่อนต่อโหลด</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w9"></td><td class="num">9</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">โมดูล OUT−</td><td class="pin">รางกราวนด์</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w10"></td><td class="num">10</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">C3 1000 µF</td><td class="pin">คร่อมราง 5 V กับกราวนด์</td><td>วางระหว่างแอมป์สองตัว</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w11"></td><td class="num">11</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">C4 100 nF</td><td class="pin">คร่อมราง 5 V กับกราวนด์</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w12"></td><td class="num">12</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">ราง 5 V</td><td class="pin">D1 ขาแอโนด</td><td>แถบคาดคือขาแคโทด</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w13"></td><td class="num">13</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">D1 ขาแคโทด</td><td class="pin">JP1 ขา 1</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w14"></td><td class="num">14</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">JP1 ขา 2</td><td class="pin">DevKit VIN</td><td>ถอด JP1 ก่อนเสียบ USB</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w15"></td><td class="num">15</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">รางกราวนด์</td><td class="pin">DevKit GND ทั้งสองขา</td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">
+    <p><b>หยุดวัดก่อนไปต่อ</b> เปิดสวิตช์แล้ววัดราง 5 V ต้องได้ 4.95 ถึง 5.05 โวลต์ และวัดขา 3V3 บน DevKit ต้องได้ประมาณ 3.3 โวลต์ ถ้าไม่ได้ อย่าต่อแอมป์</p>
+  </div>
+
+  <h3>2. แอมป์สองตัวและลำโพง <span class="cnt">14 เส้น</span></h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th></th><th>#</th><th></th><th>จาก</th><th>ไป</th><th>หมายเหตุ</th></tr></thead>
+    <tbody>
+      <tr><td class="chk"><input type="checkbox" id="w16"></td><td class="num">16</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">ราง 5 V</td><td class="pin">แอมป์ซ้าย VIN</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w17"></td><td class="num">17</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">รางกราวนด์</td><td class="pin">แอมป์ซ้าย GND</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w18"></td><td class="num">18</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">C5 100 µF + C6 100 nF</td><td class="pin">คร่อม VIN กับ GND แอมป์ซ้าย</td><td>ติดชิดขาโมดูล</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w19"></td><td class="num">19</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">แอมป์ซ้าย SD</td><td class="pin">R1 10 kΩ → ราง 5 V</td><td>วัดได้เกิน 1.4 V</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w20"></td><td class="num">20</td><td class="dot"><span style="background:var(--w-spk)"></span></td><td class="pin">แอมป์ซ้าย OUT+ / OUT−</td><td class="pin">เทอร์มินัลลำโพงซ้าย</td><td>บิดสายคู่กัน</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w21"></td><td class="num">21</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">ราง 5 V</td><td class="pin">แอมป์ขวา VIN</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w22"></td><td class="num">22</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">รางกราวนด์</td><td class="pin">แอมป์ขวา GND</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w23"></td><td class="num">23</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">C7 100 µF + C8 100 nF</td><td class="pin">คร่อม VIN กับ GND แอมป์ขวา</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w24"></td><td class="num">24</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">แอมป์ขวา SD</td><td class="pin">R2 1 MΩ → ราง 5 V</td><td>วัดได้ 0.16 ถึง 0.77 V</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w25"></td><td class="num">25</td><td class="dot"><span style="background:var(--w-spk)"></span></td><td class="pin">แอมป์ขวา OUT+ / OUT−</td><td class="pin">เทอร์มินัลลำโพงขวา</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w26"></td><td class="num">26</td><td class="dot"><span style="background:var(--w-i2s)"></span></td><td class="pin">DevKit ขา 33</td><td class="pin">DIN ของแอมป์ทั้งสองตัว</td><td>ยาวไม่เกิน 10 ซม.</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w27"></td><td class="num">27</td><td class="dot"><span style="background:var(--w-i2s)"></span></td><td class="pin">DevKit ขา 25</td><td class="pin">BCLK ของแอมป์ทั้งสองตัว</td><td>เดินคู่กับ LRC</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w28"></td><td class="num">28</td><td class="dot"><span style="background:var(--w-i2s)"></span></td><td class="pin">DevKit ขา 26</td><td class="pin">LRC ของแอมป์ทั้งสองตัว</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w29"></td><td class="num">29</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">ขา GAIN ทั้งสองตัว</td><td class="pin">ปล่อยลอย</td><td>เท่ากับเกน 9 dB</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">
+    <p><b>ทดสอบด้วยคำสั่งที่มีอยู่แล้วในเฟิร์มแวร์</b> เปิดเพลงจากมือถือ แล้วสั่งทาง serial ทีละคำสั่ง <code>TONE L</code> ต้องดังข้างซ้ายข้างเดียว <code>TONE R</code> ดังขวาข้างเดียว <code>TONE BOTH</code> ดังเท่ากัน <code>TONE SIDE</code> ดังเท่ากัน ถ้า <code>TONE SIDE</code> เงียบไปข้างหนึ่ง แปลว่าแอมป์ตัวนั้นอยู่โหมดเฉลี่ยสองช่อง ให้กลับไปวัดขา SD</p>
+  </div>
+
+  <h3>3. ปุ่มกดห้าปุ่ม <span class="cnt">9 เส้น</span></h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th></th><th>#</th><th></th><th>จาก</th><th>ไป</th><th>หมายเหตุ</th></tr></thead>
+    <tbody>
+      <tr><td class="chk"><input type="checkbox" id="w30"></td><td class="num">30</td><td class="dot"><span style="background:var(--w-33)"></span></td><td class="pin">DevKit 3V3</td><td class="pin">ราง 3.3 V บนบอร์ด</td><td>ใช้ร่วมกับจอ</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w31"></td><td class="num">31</td><td class="dot"><span style="background:var(--w-btn)"></span></td><td class="pin">ขา 17</td><td class="pin">หมุดปุ่ม W</td><td>เสียงขึ้น</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w32"></td><td class="num">32</td><td class="dot"><span style="background:var(--w-btn)"></span></td><td class="pin">ขา 5</td><td class="pin">หมุดปุ่ม A</td><td>เพลงก่อนหน้า</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w33"></td><td class="num">33</td><td class="dot"><span style="background:var(--w-btn)"></span></td><td class="pin">ขา 18</td><td class="pin">หมุดปุ่ม S</td><td>เสียงลง</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w34"></td><td class="num">34</td><td class="dot"><span style="background:var(--w-btn)"></span></td><td class="pin">ขา 19</td><td class="pin">หมุดปุ่ม D</td><td>เพลงถัดไป</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w35"></td><td class="num">35</td><td class="dot"><span style="background:var(--w-btn)"></span></td><td class="pin">ขา 21</td><td class="pin">หมุดปุ่ม E</td><td>เล่นหยุด กดค้างเข้าเมนู</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w36"></td><td class="num">36</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">รางกราวนด์</td><td class="pin">หมุดปุ่ม ขากราวนด์</td><td>ปุ่มทั้งห้าใช้ร่วมกัน</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w37"></td><td class="num">37</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">R8–R12 10 kΩ</td><td class="pin">แต่ละขา GPIO → ราง 3.3 V</td><td>ห้าตัว</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w38"></td><td class="num">38</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">C9–C13 100 nF</td><td class="pin">แต่ละขา GPIO → กราวนด์</td><td>ห้าตัว กันปุ่มเด้ง</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">
+    <p><b>ทดสอบ</b> สั่ง <code>PINS ON</code> แล้วกดปุ่มทีละปุ่ม บอร์ดจะพิมพ์ว่าขาไหนเปลี่ยนสถานะ ขาที่ปล่อยต้องอ่านได้ 1 กดแล้วเป็น 0</p>
+  </div>
+
+  <h3>4. ชาร์จ จุดวัด และจอ <span class="cnt">17 เส้น</span></h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th></th><th>#</th><th></th><th>จาก</th><th>ไป</th><th>หมายเหตุ</th></tr></thead>
+    <tbody>
+      <tr><td class="chk"><input type="checkbox" id="w39"></td><td class="num">39</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">ช่อง USB-C ขา VBUS</td><td class="pin">โมดูล PD trigger VBUS</td><td>ตั้งโมดูลให้ขอ 12 V ก่อนต่อแบต</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w40"></td><td class="num">40</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">ช่อง USB-C ขา GND</td><td class="pin">รางกราวนด์</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w41"></td><td class="num">41</td><td class="dot"><span style="background:var(--w-pos)"></span></td><td class="pin">PD trigger OUT+</td><td class="pin">ฟิวส์ 1 A → D3 → ขั้วแบต +</td><td>ครั้งแรกต้องวัดกระแส ไม่เกิน 1 A</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w42"></td><td class="num">42</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">PD trigger OUT−</td><td class="pin">รางกราวนด์</td><td>แพ็กหยุดชาร์จเองที่ 8.4 V</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w43"></td><td class="num">43</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">R4 1 kΩ + LED</td><td class="pin">ราง 5 V → กราวนด์</td><td>ขาสั้นของ LED ลงกราวนด์</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w44"></td><td class="num">44</td><td class="dot"><span style="background:var(--ink-soft)"></span></td><td class="pin">TP1–TP4</td><td class="pin">5 V / แบต / กราวนด์ / 3.3 V</td><td>แผ่นเสียบปลายมิเตอร์</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w45"></td><td class="num">45</td><td class="dot"><span style="background:var(--w-33)"></span></td><td class="pin">ราง 3.3 V</td><td class="pin">จอ 3V3</td><td>ไฟหลังเกิน 100 mA ให้แยกไฟ</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w46"></td><td class="num">46</td><td class="dot"><span style="background:var(--w-gnd)"></span></td><td class="pin">รางกราวนด์</td><td class="pin">จอ GND</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w47"></td><td class="num">47</td><td class="dot"><span style="background:var(--w-tft)"></span></td><td class="pin">ขา 22</td><td class="pin">จอ CS</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w48"></td><td class="num">48</td><td class="dot"><span style="background:var(--w-tft)"></span></td><td class="pin">ขา 4</td><td class="pin">จอ DC</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w49"></td><td class="num">49</td><td class="dot"><span style="background:var(--w-tft)"></span></td><td class="pin">ขา 16</td><td class="pin">จอ RST</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w50"></td><td class="num">50</td><td class="dot"><span style="background:var(--w-tft)"></span></td><td class="pin">ขา 14</td><td class="pin">จอ SCLK</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w51"></td><td class="num">51</td><td class="dot"><span style="background:var(--w-tft)"></span></td><td class="pin">ขา 13</td><td class="pin">จอ MOSI</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w52"></td><td class="num">52</td><td class="dot"><span style="background:var(--w-tft)"></span></td><td class="pin">ขา 23</td><td class="pin">จอ MISO</td><td>ไม่ใช้ทัชก็ไม่ต้องต่อ</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w53"></td><td class="num">53</td><td class="dot"><span style="background:var(--w-tft)"></span></td><td class="pin">ขา 27</td><td class="pin">R7 1 kΩ → จอ BL</td><td>หรี่แสงด้วย PWM ได้</td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w54"></td><td class="num">54</td><td class="dot"><span style="background:var(--w-tft)"></span></td><td class="pin">ขา 32</td><td class="pin">ทัชสกรีน CS</td><td></td></tr>
+      <tr><td class="chk"><input type="checkbox" id="w55"></td><td class="num">55</td><td class="dot"><span style="background:var(--w-tft)"></span></td><td class="pin">ขา 34</td><td class="pin">ทัชสกรีน IRQ</td><td>ขา 34 รับเข้าได้เท่านั้น</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2><span class="n">เช็กก่อนจบ</span> หกข้อที่พลาดกันบ่อย</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>เรื่อง</th><th>วิธีตรวจ</th><th>ค่าที่ควรได้</th></tr></thead>
+    <tbody>
+      <tr><td>ขั้วตัวเก็บประจุ</td><td>ดูแถบขาวบนตัวถัง</td><td>ขาที่มีแถบคือขาลบ ลงกราวนด์</td></tr>
+      <tr><td>ขั้วไดโอด D1</td><td>ดูแถบคาดบนตัวถัง</td><td>แถบคือขาแคโทด หันไป DevKit</td></tr>
+      <tr><td>แรงดันเลือกช่องซ้าย</td><td>วัดขา SD แอมป์ซ้าย</td><td>มากกว่า 1.4 V (ต้นแบบวัดได้ 5 V)</td></tr>
+      <tr><td>แรงดันเลือกช่องขวา</td><td>วัดขา SD แอมป์ขวา</td><td>0.16 ถึง 0.77 V (ต้นแบบวัดได้ 0.44 V)</td></tr>
+      <tr><td>ไฟตกตอนเสียงดัง</td><td>วัด TP1 ขณะเปิดเพลงดังสุด</td><td>ไม่ต่ำกว่า 4.8 V</td></tr>
+      <tr><td>ความร้อนโมดูลจ่ายไฟ</td><td>เปิดเพลงดัง 10 นาทีแล้วแตะ</td><td>ต้องยังแตะได้</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p style="margin-top:18px; color:var(--ink-soft); font-size:0.87rem">กระแสและกำลังไฟในหน้านี้เป็นค่าคำนวณ แรงดันขา SD เป็นค่าที่วัดจากต้นแบบเมื่อ 7 ตุลาคม 2026 ตารางการเชื่อมต่อฉบับเต็มอยู่ในไฟล์ <code>08_Hardware_PCB\วงจรและ_PCB_JamAmp_v1.txt</code></p>
+</div>
+
+<script>
+  (function () {
+    /* --- ไล่ติ๊กรายการสาย --- */
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"]'));
+    var done = document.getElementById('done');
+    document.getElementById('total').textContent = boxes.length;
+    function count() { done.textContent = boxes.filter(function (b) { return b.checked; }).length; }
+    function save() {
+      try {
+        localStorage.setItem('jamamp-wires', JSON.stringify(
+          boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.id; })));
+      } catch (e) { /* ไม่มีที่เก็บก็ใช้งานได้ */ }
+    }
+    try {
+      var raw = localStorage.getItem('jamamp-wires');
+      if (raw) {
+        var set = JSON.parse(raw);
+        boxes.forEach(function (b) { if (set.indexOf(b.id) !== -1) b.checked = true; });
+      }
+    } catch (e) { /* เงียบไว้ */ }
+    boxes.forEach(function (b) { b.addEventListener('change', function () { save(); count(); }); });
+    document.getElementById('reset').addEventListener('click', function () {
+      boxes.forEach(function (b) { b.checked = false; }); save(); count();
+    });
+    count();
+
+    /* --- ผังบอร์ด: เลือกกลุ่มและไล่ทีละเส้น --- */
+    var wires = Array.prototype.slice.call(document.querySelectorAll('#wires .wire'));
+    var chips = Array.prototype.slice.call(document.querySelectorAll('#groups .chip'));
+    var readout = document.getElementById('readout');
+    var step = -1;
+    var on = {};
+    chips.forEach(function (c) { on[c.dataset.g] = true; });
+
+    function visible() {
+      return wires.filter(function (w) { return on[w.dataset.g]; });
+    }
+    function paint() {
+      wires.forEach(function (w) {
+        var show = on[w.dataset.g];
+        w.classList.toggle('hidden', !show);
+        w.classList.remove('dim', 'hot');
+      });
+      var list = visible();
+      if (step >= 0 && list.length) {
+        var cur = list[Math.min(step, list.length - 1)];
+        list.forEach(function (w) { if (w !== cur) w.classList.add('dim'); });
+        cur.classList.add('hot');
+        readout.innerHTML = '<b>เส้นที่ ' + (Math.min(step, list.length - 1) + 1) + ' จาก ' +
+          list.length + '</b> &nbsp; ' + cur.dataset.from + ' &rarr; ' + cur.dataset.to +
+          (cur.dataset.note ? '<br><span class="hint">' + cur.dataset.note + '</span>' : '');
+      } else {
+        readout.innerHTML = '<span class="hint">กด “ไล่ทีละเส้น” แล้วผังจะเน้นสายทีละเส้น พร้อมบอกว่าเส้นนั้นเดินจากไหนไปไหน</span>';
+      }
+    }
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        on[c.dataset.g] = !on[c.dataset.g];
+        c.setAttribute('aria-pressed', on[c.dataset.g] ? 'true' : 'false');
+        step = -1; paint();
+      });
+    });
+    document.getElementById('next').addEventListener('click', function () {
+      var n = visible().length;
+      if (!n) return;
+      step = (step + 1) % n; paint();
+    });
+    document.getElementById('prev').addEventListener('click', function () {
+      var n = visible().length;
+      if (!n) return;
+      step = step <= 0 ? n - 1 : step - 1; paint();
+    });
+    document.getElementById('all').addEventListener('click', function () { step = -1; paint(); });
+    paint();
+  })();
+</script>

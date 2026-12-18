@@ -1,0 +1,14 @@
+# label,C1 BLE 1s
+# gap,1000
+# jitter,250
+# sent,20
+# lost,19
+# loss_pct,95.0
+# avg,
+# median,
+# p95,
+# p99,
+# sd,
+# uncertainty,29.21619999781251
+# conn_itvl_ms,0.00
+seq,hid,total_ms,firmware_ms,radio_and_host_ms

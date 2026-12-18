@@ -1,0 +1,7 @@
+.pio/
+__pycache__/
+*.pyc
+
+# measurement output -- keep the folder, ignore the runs
+runs/*.csv
+!runs/.gitkeep

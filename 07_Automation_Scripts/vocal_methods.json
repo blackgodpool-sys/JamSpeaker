@@ -1,0 +1,90 @@
+{
+ "band_hz": [
+  250.0,
+  5000.0
+ ],
+ "parts": {
+  "voice": {
+   "band_cut_db": -8.314,
+   "l_minus_r_db": -99.0,
+   "ours_db": -5.847505,
+   "energy_in_band_pct": 85.3,
+   "left_rms": 3835.003817611204,
+   "right_rms": 3835.003817611204
+  },
+  "reverb": {
+   "band_cut_db": -11.276,
+   "l_minus_r_db": 3.429,
+   "ours_db": -1.311536,
+   "energy_in_band_pct": 92.5,
+   "left_rms": 963.3094054245023,
+   "right_rms": 963.3094054245024
+  },
+  "guitar": {
+   "band_cut_db": -6.193,
+   "l_minus_r_db": -2.279,
+   "ours_db": -1.008881,
+   "energy_in_band_pct": 76.0,
+   "left_rms": 1833.093959569702,
+   "right_rms": 754.8033951169361
+  },
+  "keys": {
+   "band_cut_db": -23.082,
+   "l_minus_r_db": -1.281,
+   "ours_db": -1.448882,
+   "energy_in_band_pct": 99.5,
+   "left_rms": 513.9099843489689,
+   "right_rms": 1456.078288988745
+  },
+  "bass": {
+   "band_cut_db": -0.0,
+   "l_minus_r_db": -99.0,
+   "ours_db": -0.054988,
+   "energy_in_band_pct": 0.0,
+   "left_rms": 2419.723824831369,
+   "right_rms": 2419.723824831369
+  },
+  "kick": {
+   "band_cut_db": -0.003,
+   "l_minus_r_db": -99.0,
+   "ours_db": -0.009367,
+   "energy_in_band_pct": 0.1,
+   "left_rms": 2714.9747857749267,
+   "right_rms": 2714.9747857749267
+  },
+  "hats": {
+   "band_cut_db": -0.007,
+   "l_minus_r_db": -7.555,
+   "ours_db": -0.050151,
+   "energy_in_band_pct": 0.2,
+   "left_rms": 265.53910681751137,
+   "right_rms": 410.378619627063
+  }
+ },
+ "frame": {
+  "t": 1.02,
+  "voice": {
+   "hz": 1120,
+   "L": 57,
+   "R": 58,
+   "w": 0.92,
+   "L2": 5,
+   "R2": 7,
+   "share_pct": {
+    "voice": 96,
+    "guitar": 3
+   }
+  },
+  "side": {
+   "hz": 517,
+   "L": 16,
+   "R": 51,
+   "w": 0.01,
+   "L2": 16,
+   "R2": 50,
+   "share_pct": {
+    "keys": 99
+   }
+  }
+ }
+}

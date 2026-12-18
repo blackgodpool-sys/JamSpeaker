@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 560" width="1020" height="560" font-family="Segoe UI, Tahoma, sans-serif">
+<rect width="1020" height="560" fill="#ffffff"/>
+<text x="510" y="38" text-anchor="middle" font-size="21" font-weight="600" fill="#16202e">เวลาหายไปตรงไหน — จุดที่ probe สแตมป์เวลา</text>
+<text x="40" y="84" font-size="16" font-weight="600" fill="#16202e">A · Input lag  (ปุ่ม → keydown ที่ PC)</text>
+<text x="40" y="102" font-size="12" fill="#5b6b80">ส่วนต่างของ auto-fire กับการกดจริง = ต้นทุนของ debounce + poll</text>
+<rect x="40" y="110" width="300" height="54" fill="#cdeadb" stroke="#1f7a54" stroke-width="1.6" rx="4"/>
+<text class="seg" x="190.0" y="133" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f7a54">หน้าสัมผัสปิด → debounce ยอมรับ</text>
+<text class="seg" x="190.0" y="151" text-anchor="middle" font-size="11.5" fill="#5b6b80">20–30 ms · แก้ที่โค้ดคุณ</text>
+<rect x="340" y="110" width="130" height="54" fill="#cdeadb" stroke="#1f7a54" stroke-width="1.6" rx="4"/>
+<text class="seg" x="405.0" y="133" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f7a54">poll รอบถัดไป</text>
+<text class="seg" x="405.0" y="151" text-anchor="middle" font-size="11.5" fill="#5b6b80">0–5 ms</text>
+<rect x="470" y="110" width="380" height="54" fill="#cfe2f6" stroke="#2b6ba8" stroke-width="1.6" rx="4"/>
+<text class="seg" x="660.0" y="133" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2b6ba8">รอ connection event + host stack</text>
+<text class="seg" x="660.0" y="151" text-anchor="middle" font-size="11.5" fill="#5b6b80">10–30 ms · แก้ที่ conn interval</text>
+<rect x="850" y="110" width="110" height="54" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.6" rx="4"/>
+<text class="seg" x="905.0" y="133" text-anchor="middle" font-size="12.5" font-weight="600" fill="#94a3b8">keydown</text>
+<text class="seg" x="905.0" y="151" text-anchor="middle" font-size="11.5" fill="#5b6b80"></text>
+<path d="M40,106 V168" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="40" cy="106" r="4" fill="#c2410c"/>
+<text x="40" y="186" text-anchor="middle" font-size="11.5" font-weight="600" fill="#c2410c">press_edge_us</text>
+<path d="M470,106 V168" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="470" cy="106" r="4" fill="#c2410c"/>
+<text x="470" y="186" text-anchor="middle" font-size="11.5" font-weight="600" fill="#c2410c">t_sent</text>
+<path d="M850,106 V168" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="850" cy="106" r="4" fill="#c2410c"/>
+<text x="850" y="186" text-anchor="middle" font-size="11.5" font-weight="600" fill="#c2410c">keydown (เบราว์เซอร์)</text>
+<text x="40" y="304" font-size="16" font-weight="600" fill="#16202e">B · Audio latency  (สั่งเล่น → เสียงถึง DAC)</text>
+<text x="40" y="322" font-size="12" fill="#5b6b80">วัดในตัวลำโพงเอง ไม่ต้องใช้ไมโครโฟน จึงไม่มีความหน่วงขาเข้าให้หักล้าง</text>
+<rect x="40" y="330" width="250" height="54" fill="#cfe2f6" stroke="#2b6ba8" stroke-width="1.6" rx="4"/>
+<text class="seg" x="165.0" y="353" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2b6ba8">BT transport + SBC decode</text>
+<text class="seg" x="165.0" y="371" text-anchor="middle" font-size="11.5" fill="#5b6b80">ได้จากส่วนต่าง</text>
+<rect x="290" y="330" width="300" height="54" fill="#fae5c0" stroke="#8a5a08" stroke-width="1.6" rx="4"/>
+<text class="seg" x="440.0" y="353" text-anchor="middle" font-size="12.5" font-weight="600" fill="#8a5a08">ringbuffer</text>
+<text class="seg" x="440.0" y="371" text-anchor="middle" font-size="11.5" fill="#5b6b80">สูงสุด 186 ms · RINGBUF_SIZE</text>
+<rect x="590" y="330" width="230" height="54" fill="#f5d9e6" stroke="#7a2f52" stroke-width="1.6" rx="4"/>
+<text class="seg" x="705.0" y="353" text-anchor="middle" font-size="12.5" font-weight="600" fill="#7a2f52">I2S DMA</text>
+<text class="seg" x="705.0" y="371" text-anchor="middle" font-size="11.5" fill="#5b6b80">43.5 ms · 8×240 เฟรม</text>
+<rect x="820" y="330" width="140" height="54" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.6" rx="4"/>
+<text class="seg" x="890.0" y="353" text-anchor="middle" font-size="12.5" font-weight="600" fill="#94a3b8">DAC</text>
+<text class="seg" x="890.0" y="371" text-anchor="middle" font-size="11.5" fill="#5b6b80"></text>
+<path d="M290,326 V388" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="290" cy="326" r="4" fill="#c2410c"/>
+<text x="290" y="406" text-anchor="middle" font-size="11.5" font-weight="600" fill="#c2410c">EVT AIN</text>
+<path d="M590,326 V388" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="590" cy="326" r="4" fill="#c2410c"/>
+<text x="590" y="406" text-anchor="middle" font-size="11.5" font-weight="600" fill="#c2410c">EVT AOUT</text>
+<path d="M820,326 V388" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="820" cy="326" r="4" fill="#c2410c"/>
+<text x="820" y="406" text-anchor="middle" font-size="11.5" font-weight="600" fill="#c2410c">+ dma_ms = app → DAC</text>
+<text x="40" y="536" font-size="12" fill="#5b6b80">ทุก timestamp มาจาก esp_timer เดียวกัน และ sync เข้ากับนาฬิกาเบราว์เซอร์ด้วย PING/PONG จึงเทียบกันได้โดยตรง</text>
+</svg>

@@ -1,0 +1,145 @@
+﻿> EQ TEST
+EQTEST preset=FLAT peak_db=0.00
+
+EQTEST FLAT      60 Hz  got  +0.00 dB  want  +0.00 dB  ok
+
+EQTEST FLAT     100 Hz  got  +0.00 dB  want  +0.00 dB  ok
+
+EQTEST FLAT     200 Hz  got  +0.00 dB  want  -0.00 dB  ok
+
+EQTEST FLAT     400 Hz  got  +0.00 dB  want  -0.00 dB  ok
+
+EQTEST FLAT     800 Hz  got  +0.00 dB  want  +0.00 dB  ok
+
+EQTEST FLAT    1600 Hz  got  +0.00 dB  want  +0.00 dB  ok
+
+EQTEST FLAT    3200 Hz  got  +0.00 dB  want  -0.00 dB  ok
+
+EQTEST FLAT    6400 Hz  got  +0.00 dB  want  +0.00 dB  ok
+
+EQTEST FLAT   12000 Hz  got  +0.00 dB  want  +0.00 dB  ok
+
+EQTEST preset=POP peak_db=2.24
+
+EQTEST POP       60 Hz  got  +1.82 dB  want  +1.82 dB  ok
+
+EQTEST POP      100 Hz  got  +1.18 dB  want  +1.18 dB  ok
+
+EQTEST POP      200 Hz  got  +1.10 dB  want  +1.10 dB  ok
+
+EQTEST POP      400 Hz  got  +0.06 dB  want  +0.06 dB  ok
+
+EQTEST POP      800 Hz  got  -0.72 dB  want  -0.72 dB  ok
+
+EQTEST POP     1600 Hz  got  +1.19 dB  want  +1.19 dB  ok
+
+EQTEST POP     3200 Hz  got  +2.24 dB  want  +2.24 dB  ok
+
+EQTEST POP     6400 Hz  got  +1.34 dB  want  +1.34 dB  ok
+
+EQTEST POP    12000 Hz  got  +1.98 dB  want  +1.98 dB  ok
+
+EQTEST preset=ROCK peak_db=4.01
+
+EQTEST ROCK      60 Hz  got  +3.67 dB  want  +3.67 dB  ok
+
+EQTEST ROCK     100 Hz  got  +2.51 dB  want  +2.51 dB  ok
+
+EQTEST ROCK     200 Hz  got  +3.00 dB  want  +3.00 dB  ok
+
+EQTEST ROCK     400 Hz  got  -0.74 dB  want  -0.74 dB  ok
+
+EQTEST ROCK     800 Hz  got  -1.79 dB  want  -1.79 dB  ok
+
+EQTEST ROCK    1600 Hz  got  +1.17 dB  want  +1.17 dB  ok
+
+EQTEST ROCK    3200 Hz  got  +3.30 dB  want  +3.30 dB  ok
+
+EQTEST ROCK    6400 Hz  got  +2.49 dB  want  +2.49 dB  ok
+
+EQTEST ROCK   12000 Hz  got  +3.94 dB  want  +3.94 dB  ok
+
+EQTEST preset=JAZZ peak_db=2.37
+
+EQTEST JAZZ      60 Hz  got  +1.82 dB  want  +1.82 dB  ok
+
+EQTEST JAZZ     100 Hz  got  +1.20 dB  want  +1.20 dB  ok
+
+EQTEST JAZZ     200 Hz  got  +1.17 dB  want  +1.17 dB  ok
+
+EQTEST JAZZ     400 Hz  got  +0.45 dB  want  +0.45 dB  ok
+
+EQTEST JAZZ     800 Hz  got  +1.43 dB  want  +1.43 dB  ok
+
+EQTEST JAZZ    1600 Hz  got  +2.37 dB  want  +2.37 dB  ok
+
+EQTEST JAZZ    3200 Hz  got  +1.39 dB  want  +1.39 dB  ok
+
+EQTEST JAZZ    6400 Hz  got  +0.22 dB  want  +0.23 dB  ok
+
+EQTEST JAZZ   12000 Hz  got  +0.03 dB  want  +0.03 dB  ok
+
+EQTEST preset=ACOUSTIC peak_db=2.55
+
+EQTEST ACOUSTIC    60 Hz  got  +1.82 dB  want  +1.82 dB  ok
+
+EQTEST ACOUSTIC   100 Hz  got  +1.20 dB  want  +1.20 dB  ok
+
+EQTEST ACOUSTIC   200 Hz  got  +1.17 dB  want  +1.17 dB  ok
+
+EQTEST ACOUSTIC   400 Hz  got  +0.46 dB  want  +0.46 dB  ok
+
+EQTEST ACOUSTIC   800 Hz  got  +1.47 dB  want  +1.47 dB  ok
+
+EQTEST ACOUSTIC  1600 Hz  got  +2.55 dB  want  +2.55 dB  ok
+
+EQTEST ACOUSTIC  3200 Hz  got  +2.44 dB  want  +2.44 dB  ok
+
+EQTEST ACOUSTIC  6400 Hz  got  +0.88 dB  want  +0.88 dB  ok
+
+EQTEST ACOUSTIC 12000 Hz  got  +1.02 dB  want  +1.02 dB  ok
+
+EQTEST preset=VOCAL peak_db=3.74
+
+EQTEST VOCAL     60 Hz  got  -2.73 dB  want  -2.73 dB  ok
+
+EQTEST VOCAL    100 Hz  got  -1.80 dB  want  -1.80 dB  ok
+
+EQTEST VOCAL    200 Hz  got  -1.86 dB  want  -1.86 dB  ok
+
+EQTEST VOCAL    400 Hz  got  +1.29 dB  want  +1.29 dB  ok
+
+EQTEST VOCAL    800 Hz  got  +3.69 dB  want  +3.69 dB  ok
+
+EQTEST VOCAL   1600 Hz  got  +3.74 dB  want  +3.74 dB  ok
+
+EQTEST VOCAL   3200 Hz  got  +1.64 dB  want  +1.64 dB  ok
+
+EQTEST VOCAL   6400 Hz  got  +0.27 dB  want  +0.27 dB  ok
+
+EQTEST VOCAL  12000 Hz  got  +0.04 dB  want  +0.04 dB  ok
+
+EQTEST preset=BASS peak_db=8.02
+
+EQTEST BASS      60 Hz  got  +7.36 dB  want  +7.36 dB  ok
+
+EQTEST BASS     100 Hz  got  +5.25 dB  want  +5.25 dB  ok
+
+EQTEST BASS     200 Hz  got  +7.08 dB  want  +7.08 dB  ok
+
+EQTEST BASS     400 Hz  got  +4.18 dB  want  +4.18 dB  ok
+
+EQTEST BASS     800 Hz  got  +0.78 dB  want  +0.78 dB  ok
+
+EQTEST BASS    1600 Hz  got  +0.16 dB  want  +0.16 dB  ok
+
+EQTEST BASS    3200 Hz  got  +0.04 dB  want  +0.04 dB  ok
+
+EQTEST BASS    6400 Hz  got  +0.01 dB  want  +0.01 dB  ok
+
+EQTEST BASS   12000 Hz  got  +0.00 dB  want  +0.00 dB  ok
+
+EQTEST cpu 628.4 us per 256 stereo frames, budget 5805 us (10.83% of real time)
+
+EQTEST RESULT PASS 63/63
+

@@ -1,0 +1,97 @@
+1) 0 dB on every band is an exact pass-through
+   fs=44100  max deviation 0.00e+00 dB
+   fs=48000  max deviation 0.00e+00 dB
+2) every button-reachable setting (3 dB steps) is stable
+   1458 settings, unstable: 0
+3) each control does what its name says (fs=44100)
+   (6, 0, 0)      20 Hz   +6.00 dB  (want +6.0 +-1.00) ok
+   (6, 0, 0)    3000 Hz   +0.00 dB  (want +0.0 +-0.30) ok
+   (0, 6, 0)    1000 Hz   +6.00 dB  (want +6.0 +-0.01) ok
+   (0, 6, 0)     100 Hz   +0.10 dB  (want +0.0 +-1.00) ok
+   (0, 6, 0)   10000 Hz   +0.07 dB  (want +0.0 +-1.00) ok
+   (0, 0, 6)   20000 Hz   +6.00 dB  (want +6.0 +-1.00) ok
+   (0, 0, 6)     300 Hz   +0.00 dB  (want +0.0 +-0.30) ok
+   (-6, 0, 0)     20 Hz   -6.00 dB  (want -6.0 +-1.00) ok
+   (0, 0, -6)  20000 Hz   -6.00 dB  (want -6.0 +-1.00) ok
+4) at full scale the limiter keeps every sample inside int16
+   fs=44100 (0, 0, 0)      boost peak  +0.00 dB  deepest limiting  -0.21 dB  overflow 0 ok
+   fs=44100 (9, 0, 0)      boost peak  +9.00 dB  deepest limiting  -9.50 dB  overflow 0 ok
+   fs=44100 (-3, 3, 3)     boost peak  +3.00 dB  deepest limiting  -3.24 dB  overflow 0 ok
+   fs=44100 (0, 0, 6)      boost peak  +6.00 dB  deepest limiting  -6.59 dB  overflow 0 ok
+   fs=44100 (12, 12, 12)   boost peak +12.04 dB  deepest limiting -12.55 dB  overflow 0 ok
+   fs=44100 (12, -12, 12)  boost peak +12.00 dB  deepest limiting -12.84 dB  overflow 0 ok
+   fs=44100 (-12, 12, -12) boost peak +11.96 dB  deepest limiting -12.17 dB  overflow 0 ok
+   fs=44100 (12, 0, 0)     boost peak +12.00 dB  deepest limiting -12.53 dB  overflow 0 ok
+   fs=44100 (0, 12, 0)     boost peak +12.00 dB  deepest limiting -12.21 dB  overflow 0 ok
+   fs=44100 (0, 0, 12)     boost peak +12.00 dB  deepest limiting -12.80 dB  overflow 0 ok
+   fs=48000 (0, 0, 0)      boost peak  +0.00 dB  deepest limiting  -0.21 dB  overflow 0 ok
+   fs=48000 (9, 0, 0)      boost peak  +9.00 dB  deepest limiting  -9.50 dB  overflow 0 ok
+   fs=48000 (-3, 3, 3)     boost peak  +3.00 dB  deepest limiting  -3.27 dB  overflow 0 ok
+   fs=48000 (0, 0, 6)      boost peak  +6.00 dB  deepest limiting  -6.20 dB  overflow 0 ok
+   fs=48000 (12, 12, 12)   boost peak +12.04 dB  deepest limiting -12.56 dB  overflow 0 ok
+   fs=48000 (12, -12, 12)  boost peak +11.99 dB  deepest limiting -12.51 dB  overflow 0 ok
+   fs=48000 (-12, 12, -12) boost peak +11.96 dB  deepest limiting -12.16 dB  overflow 0 ok
+   fs=48000 (12, 0, 0)     boost peak +12.00 dB  deepest limiting -12.53 dB  overflow 0 ok
+   fs=48000 (0, 12, 0)     boost peak +12.00 dB  deepest limiting -12.21 dB  overflow 0 ok
+   fs=48000 (0, 0, 12)     boost peak +12.00 dB  deepest limiting -12.40 dB  overflow 0 ok
+4b) at a normal level (-12 dBFS) the limiter never acts on any preset
+   FLAT    at    20.0 Hz  limited frames 0 ok
+   BASS    at    20.0 Hz  limited frames 0 ok
+   VOCAL   at 17809.2 Hz  limited frames 0 ok
+   BRIGHT  at 19845.0 Hz  limited frames 0 ok
+5) table EQ TEST must reproduce (gain in dB, fs=44100)
+   preset      peak      60     120     400    1000    3000    6000   12000
+   FLAT       +0.00   +0.00   +0.00   +0.00   +0.00   +0.00   +0.00   +0.00
+   BASS       +9.00   +8.91   +7.84   +0.61   +0.02   +0.00   +0.00   +0.00
+   VOCAL      +3.00   -2.96   -2.58   +0.61   +3.00   +0.68   +1.62   +2.94
+   BRIGHT     +6.00   +0.00   +0.00   +0.00   +0.00   +0.31   +3.00   +5.84
+6) the self-test's own measurement (RMS over whole cycles) agrees
+   28 preset x frequency cases compared
+7) what a listener gets, per band, vs FLAT (pink-noise average, below the limiter)
+   setting      60-150 Hz  150-500 Hz   0.5-4 kHz    4-12 kHz
+   FLAT            +0.00      +0.00      +0.00      +0.00
+   BASS            +8.31      +3.17      +0.03      +0.00
+   VOCAL           -2.72      -0.30      +1.82      +2.02
+   BRIGHT          +0.00      +0.00      +0.12      +3.99
+   bass +3         +2.78      +0.93      +0.01      +0.00
+   bass +6         +5.56      +1.99      +0.02      +0.00
+   treble +6       +0.00      +0.00      +0.12      +3.99
+   mid +3          +0.05      +0.48      +1.78      +0.11
+8) karaoke: the table KAR TEST must reproduce (mix 100, fs=44100)
+   mode   pan      expected  measured
+   CUT    centre      -0.22     -0.22     60 Hz ok
+   CUT    side        +0.00     +0.00     60 Hz ok
+   CUT    centre     -12.39    -12.39    200 Hz ok
+   CUT    side        +0.00     +0.00    200 Hz ok
+   CUT    centre     -41.91    -41.91    500 Hz ok
+   CUT    side        +0.00     +0.00    500 Hz ok
+   CUT    centre     -64.09    -63.91   1000 Hz ok
+   CUT    side        +0.00     +0.00   1000 Hz ok
+   CUT    centre     -37.73    -37.73   3000 Hz ok
+   CUT    side        +0.00     +0.00   3000 Hz ok
+   CUT    centre      -6.02     -6.02   8000 Hz ok
+   CUT    side        +0.00     +0.00   8000 Hz ok
+   CUT    centre      -0.80     -0.80  12000 Hz ok
+   CUT    side        +0.00     +0.00  12000 Hz ok
+   VOICE  centre      +0.86     +0.86     60 Hz ok
+   VOICE  side      -120.00   -120.00     60 Hz ok
+   VOICE  centre      +1.46     +1.46    200 Hz ok
+   VOICE  side      -120.00   -120.00    200 Hz ok
+   VOICE  centre      -0.04     -0.04    500 Hz ok
+   VOICE  side      -120.00   -120.00    500 Hz ok
+   VOICE  centre      -0.01     -0.01   1000 Hz ok
+   VOICE  side      -120.00   -120.00   1000 Hz ok
+   VOICE  centre      -0.06     -0.06   3000 Hz ok
+   VOICE  side      -120.00   -120.00   3000 Hz ok
+   VOICE  centre      +3.52     +3.52   8000 Hz ok
+   VOICE  side      -120.00   -120.00   8000 Hz ok
+   VOICE  centre      +3.17     +3.17  12000 Hz ok
+   VOICE  side      -120.00   -120.00  12000 Hz ok
+9) karaoke keeps what it is supposed to keep (centre, mix 100)
+      60 Hz (bass/kick  ) centre is  -0.22 dB after the vocal cut
+     100 Hz (bass       ) centre is  -1.57 dB after the vocal cut
+    1000 Hz (voice      ) centre is -64.09 dB after the vocal cut
+    3000 Hz (voice      ) centre is -37.73 dB after the vocal cut
+   10000 Hz (air/cymbals) centre is  -2.30 dB after the vocal cut
+
+RESULT: PASS

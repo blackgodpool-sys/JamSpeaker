@@ -1,0 +1,240 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6272
+load:0x40078000,len:15848
+load:0x40080400,len:3920
+entry 0x40080644
+I (27) boot: ESP-IDF v6.0.1 2nd stage bootloader
+I (27) boot: compile time Sep 15 2026 03:31:56
+I (28) boot: Multicore bootloader
+I (29) boot: chip revision: v3.1
+I (32) boot.esp32: SPI Speed      : 40MHz
+I (35) boot.esp32: SPI Mode       : DIO
+I (39) boot.esp32: SPI Flash Size : 4MB
+I (42) boot: Enabling RNG early entropy source...
+I (47) boot: Partition Table:
+I (49) boot: ## Label            Usage          Type ST Offset   Length
+I (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (62) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (69) boot:  2 factory          factory app      00 00 00010000 00177000
+I (75) boot: End of partition table
+I (79) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=17000h ( 94208) map
+I (120) esp_image: segment 1: paddr=00027028 vaddr=3ffbdb60 size=05460h ( 21600) load
+I (128) esp_image: segment 2: paddr=0002c490 vaddr=40080000 size=03b88h ( 15240) load
+I (135) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=93d7ch (605564) map
+I (351) esp_image: segment 4: paddr=000c3da4 vaddr=40083b88 size=13d90h ( 81296) load
+I (384) esp_image: segment 5: paddr=000d7b3c vaddr=50000000 size=00028h (    40) load
+I (396) boot: Loaded app from partition at offset 0x10000
+I (397) boot: Disabling RNG early entropy source...
+I (407) cpu_start: Multicore app
+I (415) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (416) cpu_start: Pro cpu start user code
+I (416) cpu_start: cpu freq: 160000000 Hz
+I (417) app_init: Application information:
+I (421) app_init: Project name:     bt_combo
+I (425) app_init: App version:      1
+I (429) app_init: Compile time:     Sep 15 2026 03:29:32
+I (434) app_init: ELF file SHA256:  177dcb90f...
+I (438) app_init: ESP-IDF:          v6.0.1
+I (442) efuse_init: Min chip rev:     v0.0
+I (446) efuse_init: Max chip rev:     v3.99 
+I (450) efuse_init: Chip rev:         v3.1
+I (454) heap_init: Initializing. RAM available for dynamic allocation:
+I (460) heap_init: At 3FFAFF10 len 000000F0 (0 KiB): DRAM
+I (465) heap_init: At 3FFB6388 len 00001C78 (7 KiB): DRAM
+I (470) heap_init: At 3FFB9A20 len 00004108 (16 KiB): DRAM
+I (475) heap_init: At 3FFD7210 len 00008DF0 (35 KiB): DRAM
+I (480) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (486) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (491) heap_init: At 40097918 len 000086E8 (33 KiB): IRAM
+I (498) spi_flash: detected chip: generic
+I (500) spi_flash: flash io: dio
+I (504) coexist: coex firmware version: b00e8cb
+I (508) main_task: Started on CPU0
+I (511) main_task: Calling app_main()
+I (530) bt_combo: บูตจากการเปิดไฟใหม่
+W (531) bt_combo: นับ brownout สะสมได้ 5 ครั้ง
+I (573) sep: แยกเสียงตามความถี่พร้อม: หน้าต่าง 1024 จุด หน่วง 23.2 ms
+I (576) eq: โหลดค่า EQ ที่บันทึกไว้: เปิด [+0,+0,+0,+0,+0,+0,+0] (FLAT) คาราโอเกะ=OFF
+EQ on=1 bands=+0,+0,+0,+0,+0,+0,+0 preset=FLAT kar=OFF method=HQ mix=100 band=200-6000 sharp=2 floor=0 dom=0 gain=+3 delay_ms=0.0 peak_db=0.00 rate=44100 saved=1
+I (612) bt_speaker: I2S พร้อม: BCLK=25 LRC=26 DIN=33 @ 44100 Hz
+I (618) BTDM_INIT: BT controller compile version [a5d37fe]
+I (623) BTDM_INIT: Using main XTAL as clock source
+I (628) BTDM_INIT: Bluetooth MAC: b0:cb:d8:0f:58:1e
+I (635) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (1351) bt_speaker: A2DP profile init
+I (1356) bt_speaker: A2DP sink พร้อม
+I (1370) HID_LE_PRF: esp_hidd_prf_cb_hdl(), start added the hid service to the stack database. incl_handle = 40
+I (1380) HID_LE_PRF: hid svc handle = 2d
+I (1389) ble_hid: BLE HID พร้อม - ค้นหาชื่อ "ESP32 Combo HID"
+I (1389) ble_hid: ปุ่ม: W=เสียงขึ้น  S=เสียงลง  A=เพลงก่อนหน้า  D=เพลงถัดไป  E=เล่น/หยุด  กด E ค้าง=เมนู EQ
+I (1407) lat: probe ready: rb 186 ms max, dma 43.5 ms, tick 1 ms
+I (1412) bt_combo: free heap after bring-up: 86588 bytes (largest block 51200)
+I (1418) main_task: Returned from app_main()
+EQTEST preset=FLAT peak_db=0.00
+EQTEST FLAT      60 Hz  got  +0.00 dB  want  +0.00 dB  ok
+EQTEST FLAT     100 Hz  got  +0.00 dB  want  +0.00 dB  ok
+EQTEST FLAT     200 Hz  got  +0.00 dB  want  -0.00 dB  ok
+EQTEST FLAT     400 Hz  got  +0.00 dB  want  -0.00 dB  ok
+EQTEST FLAT     800 Hz  got  +0.00 dB  want  +0.00 dB  ok
+EQTEST FLAT    1600 Hz  got  +0.00 dB  want  +0.00 dB  ok
+EQTEST FLAT    3200 Hz  got  +0.00 dB  want  -0.00 dB  ok
+EQTEST FLAT    6400 Hz  got  +0.00 dB  want  +0.00 dB  ok
+EQTEST FLAT   12000 Hz  got  +0.00 dB  want  +0.00 dB  ok
+EQTEST preset=POP peak_db=2.24
+EQTEST POP       60 Hz  got  +1.82 dB  want  +1.82 dB  ok
+EQTEST POP      100 Hz  got  +1.18 dB  want  +1.18 dB  ok
+EQTEST POP      200 Hz  got  +1.10 dB  want  +1.10 dB  ok
+EQTEST POP      400 Hz  got  +0.06 dB  want  +0.06 dB  ok
+EQTEST POP      800 Hz  got  -0.72 dB  want  -0.72 dB  ok
+EQTEST POP     1600 Hz  got  +1.19 dB  want  +1.19 dB  ok
+EQTEST POP     3200 Hz  got  +2.24 dB  want  +2.24 dB  ok
+EQTEST POP     6400 Hz  got  +1.34 dB  want  +1.34 dB  ok
+EQTEST POP    12000 Hz  got  +1.98 dB  want  +1.98 dB  ok
+EQTEST preset=ROCK peak_db=4.01
+EQTEST ROCK      60 Hz  got  +3.67 dB  want  +3.67 dB  ok
+EQTEST ROCK     100 Hz  got  +2.51 dB  want  +2.51 dB  ok
+EQTEST ROCK     200 Hz  got  +3.00 dB  want  +3.00 dB  ok
+EQTEST ROCK     400 Hz  got  -0.74 dB  want  -0.74 dB  ok
+EQTEST ROCK     800 Hz  got  -1.79 dB  want  -1.79 dB  ok
+EQTEST ROCK    1600 Hz  got  +1.17 dB  want  +1.17 dB  ok
+EQTEST ROCK    3200 Hz  got  +3.30 dB  want  +3.30 dB  ok
+EQTEST ROCK    6400 Hz  got  +2.49 dB  want  +2.49 dB  ok
+EQTEST ROCK   12000 Hz  got  +3.94 dB  want  +3.94 dB  ok
+EQTEST preset=JAZZ peak_db=2.37
+EQTEST JAZZ      60 Hz  got  +1.82 dB  want  +1.82 dB  ok
+EQTEST JAZZ     100 Hz  got  +1.20 dB  want  +1.20 dB  ok
+EQTEST JAZZ     200 Hz  got  +1.17 dB  want  +1.17 dB  ok
+EQTEST JAZZ     400 Hz  got  +0.45 dB  want  +0.45 dB  ok
+EQTEST JAZZ     800 Hz  got  +1.43 dB  want  +1.43 dB  ok
+EQTEST JAZZ    1600 Hz  got  +2.37 dB  want  +2.37 dB  ok
+EQTEST JAZZ    3200 Hz  got  +1.39 dB  want  +1.39 dB  ok
+EQTEST JAZZ    6400 Hz  got  +0.22 dB  want  +0.23 dB  ok
+EQTEST JAZZ   12000 Hz  got  +0.03 dB  want  +0.03 dB  ok
+EQTEST preset=ACOUSTIC peak_db=2.55
+EQTEST ACOUSTIC    60 Hz  got  +1.82 dB  want  +1.82 dB  ok
+EQTEST ACOUSTIC   100 Hz  got  +1.20 dB  want  +1.20 dB  ok
+EQTEST ACOUSTIC   200 Hz  got  +1.17 dB  want  +1.17 dB  ok
+EQTEST ACOUSTIC   400 Hz  got  +0.46 dB  want  +0.46 dB  ok
+EQTEST ACOUSTIC   800 Hz  got  +1.47 dB  want  +1.47 dB  ok
+EQTEST ACOUSTIC  1600 Hz  got  +2.55 dB  want  +2.55 dB  ok
+EQTEST ACOUSTIC  3200 Hz  got  +2.44 dB  want  +2.44 dB  ok
+EQTEST ACOUSTIC  6400 Hz  got  +0.88 dB  want  +0.88 dB  ok
+EQTEST ACOUSTIC 12000 Hz  got  +1.02 dB  want  +1.02 dB  ok
+EQTEST preset=VOCAL peak_db=3.74
+EQTEST VOCAL     60 Hz  got  -2.73 dB  want  -2.73 dB  ok
+EQTEST VOCAL    100 Hz  got  -1.80 dB  want  -1.80 dB  ok
+EQTEST VOCAL    200 Hz  got  -1.86 dB  want  -1.86 dB  ok
+EQTEST VOCAL    400 Hz  got  +1.29 dB  want  +1.29 dB  ok
+EQTEST VOCAL    800 Hz  got  +3.69 dB  want  +3.69 dB  ok
+EQTEST VOCAL   1600 Hz  got  +3.74 dB  want  +3.74 dB  ok
+EQTEST VOCAL   3200 Hz  got  +1.64 dB  want  +1.64 dB  ok
+EQTEST VOCAL   6400 Hz  got  +0.27 dB  want  +0.27 dB  ok
+EQTEST VOCAL  12000 Hz  got  +0.04 dB  want  +0.04 dB  ok
+EQTEST preset=BASS peak_db=8.02
+EQTEST BASS      60 Hz  got  +7.36 dB  want  +7.36 dB  ok
+EQTEST BASS     100 Hz  got  +5.25 dB  want  +5.25 dB  ok
+EQTEST BASS     200 Hz  got  +7.08 dB  want  +7.08 dB  ok
+EQTEST BASS     400 Hz  got  +4.18 dB  want  +4.18 dB  ok
+EQTEST BASS     800 Hz  got  +0.78 dB  want  +0.78 dB  ok
+EQTEST BASS    1600 Hz  got  +0.16 dB  want  +0.16 dB  ok
+EQTEST BASS    3200 Hz  got  +0.04 dB  want  +0.04 dB  ok
+EQTEST BASS    6400 Hz  got  +0.01 dB  want  +0.01 dB  ok
+EQTEST BASS   12000 Hz  got  +0.00 dB  want  +0.00 dB  ok
+EQTEST cpu 629.3 us per 256 stereo frames, budget 5805 us (10.84% of real time)
+EQTEST RESULT PASS 63/63
+EQ STAT active=0 chunks=0 avg_us=0.0 max_us=0 budget_us=0 load_pct=0.00 limited_pct=0.00 min_gain_db=0.0 clipped=0
+EQ on=1 bands=+0,+0,+0,+0,+0,+0,+0 preset=FLAT kar=OFF method=HQ mix=100 band=200-6000 sharp=2 floor=0 dom=0 gain=+3 delay_ms=0.0 peak_db=0.00 rate=44100 saved=1
+I (10425) ui: เปิดเมนู EQ - A/D เลือก  W/S ปรับ  E ปิดและบันทึก  กด E ค้าง รีเซ็ตรายการนี้
+UI mode=eq sel=100 bands=+0,+0,+0,+0,+0,+0,+0 preset=FLAT kar=OFF mix=100 eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=eq sel=100 bands=+1,+0,+0,+0,+0,+0,+0 preset=CUSTOM kar=OFF mix=100 eq=1 peak_db=1.0 vol=96 playing=0 unsaved=1
+UI mode=eq sel=100 bands=+2,+0,+0,+0,+0,+0,+0 preset=CUSTOM kar=OFF mix=100 eq=1 peak_db=2.0 vol=96 playing=0 unsaved=1
+UI mode=eq sel=100 bands=+3,+0,+0,+0,+0,+0,+0 preset=CUSTOM kar=OFF mix=100 eq=1 peak_db=3.0 vol=96 playing=0 unsaved=1
+UI mode=eq sel=200 bands=+3,+0,+0,+0,+0,+0,+0 preset=CUSTOM kar=OFF mix=100 eq=1 peak_db=3.0 vol=96 playing=0 unsaved=1
+I (10579) ui: ปิดเมนู EQ (กด E) - บันทึกค่าแล้ว
+UI mode=playback sel=- bands=+3,+0,+0,+0,+0,+0,+0 preset=CUSTOM kar=OFF mix=100 eq=1 peak_db=3.0 vol=96 playing=0 unsaved=0
+EQ on=1 bands=+3,+0,+0,+0,+0,+0,+0 preset=CUSTOM kar=OFF method=HQ mix=100 band=200-6000 sharp=2 floor=0 dom=0 gain=+3 delay_ms=0.0 peak_db=3.00 rate=44100 saved=1
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6272
+load:0x40078000,len:15848
+load:0x40080400,len:3920
+entry 0x40080644
+I (27) boot: ESP-IDF v6.0.1 2nd stage bootloader
+I (27) boot: compile time Sep 15 2026 03:31:56
+I (28) boot: Multicore bootloader
+I (29) boot: chip revision: v3.1
+I (32) boot.esp32: SPI Speed      : 40MHz
+I (35) boot.esp32: SPI Mode       : DIO
+I (39) boot.esp32: SPI Flash Size : 4MB
+I (42) boot: Enabling RNG early entropy source...
+I (47) boot: Partition Table:
+I (49) boot: ## Label            Usage          Type ST Offset   Length
+I (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (62) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (69) boot:  2 factory          factory app      00 00 00010000 00177000
+I (75) boot: End of partition table
+I (79) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=17000h ( 94208) map
+I (120) esp_image: segment 1: paddr=00027028 vaddr=3ffbdb60 size=05460h ( 21600) load
+I (128) esp_image: segment 2: paddr=0002c490 vaddr=40080000 size=03b88h ( 15240) load
+I (135) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=93d7ch (605564) map
+I (351) esp_image: segment 4: paddr=000c3da4 vaddr=40083b88 size=13d90h ( 81296) load
+I (384) esp_image: segment 5: paddr=000d7b3c vaddr=50000000 size=00028h (    40) load
+I (396) boot: Loaded app from partition at offset 0x10000
+I (397) boot: Disabling RNG early entropy source...
+I (407) cpu_start: Multicore app
+I (415) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (416) cpu_start: Pro cpu start user code
+I (416) cpu_start: cpu freq: 160000000 Hz
+I (418) app_init: Application information:
+I (421) app_init: Project name:     bt_combo
+I (425) app_init: App version:      1
+I (429) app_init: Compile time:     Sep 15 2026 03:29:32
+I (434) app_init: ELF file SHA256:  177dcb90f...
+I (438) app_init: ESP-IDF:          v6.0.1
+I (442) efuse_init: Min chip rev:     v0.0
+I (446) efuse_init: Max chip rev:     v3.99 
+I (450) efuse_init: Chip rev:         v3.1
+I (454) heap_init: Initializing. RAM available for dynamic allocation:
+I (460) heap_init: At 3FFAFF10 len 000000F0 (0 KiB): DRAM
+I (465) heap_init: At 3FFB6388 len 00001C78 (7 KiB): DRAM
+I (470) heap_init: At 3FFB9A20 len 00004108 (16 KiB): DRAM
+I (475) heap_init: At 3FFD7210 len 00008DF0 (35 KiB): DRAM
+I (480) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (486) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (491) heap_init: At 40097918 len 000086E8 (33 KiB): IRAM
+I (498) spi_flash: detected chip: generic
+I (500) spi_flash: flash io: dio
+I (505) coexist: coex firmware version: b00e8cb
+I (508) main_task: Started on CPU0
+I (511) main_task: Calling app_main()
+I (530) bt_combo: บูตจากการเปิดไฟใหม่
+W (531) bt_combo: นับ brownout สะสมได้ 5 ครั้ง
+I (573) sep: แยกเสียงตามความถี่พร้อม: หน้าต่าง 1024 จุด หน่วง 23.2 ms
+I (576) eq: โหลดค่า EQ ที่บันทึกไว้: เปิด [+3,+0,+0,+0,+0,+0,+0] (CUSTOM) คาราโอเกะ=OFF
+EQ on=1 bands=+3,+0,+0,+0,+0,+0,+0 preset=CUSTOM kar=OFF method=HQ mix=100 band=200-6000 sharp=2 floor=0 dom=0 gain=+3 delay_ms=0.0 peak_db=3.00 rate=44100 saved=1
+I (613) bt_speaker: I2S พร้อม: BCLK=25 LRC=26 DIN=33 @ 44100 Hz
+I (619) BTDM_INIT: BT controller compile version [a5d37fe]
+I (624) BTDM_INIT: Using main XTAL as clock source
+I (629) BTDM_INIT: Bluetooth MAC: b0:cb:d8:0f:58:1e
+I (636) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (1362) bt_speaker: A2DP profile init
+I (1366) bt_speaker: A2DP sink พร้อม
+I (1381) HID_LE_PRF: esp_hidd_prf_cb_hdl(), start added the hid service to the stack database. incl_handle = 40
+I (1391) HID_LE_PRF: hid svc handle = 2d
+I (1400) ble_hid: BLE HID พร้อม - ค้นหาชื่อ "ESP32 Combo HID"
+I (1400) ble_hid: ปุ่ม: W=เสียงขึ้น  S=เสียงลง  A=เพลงก่อนหน้า  D=เพลงถัดไป  E=เล่น/หยุด  กด E ค้าง=เมนู EQ
+I (1418) lat: probe ready: rb 186 ms max, dma 43.5 ms, tick 1 ms
+I (1423) bt_combo: free heap after bring-up: 86548 bytes (largest block 51200)
+I (1429) main_task: Returned from app_main()
+EQ on=1 bands=+0,+0,+0,+0,+0,+0,+0 preset=FLAT kar=OFF method=HQ mix=100 band=200-6000 sharp=2 floor=0 dom=0 gain=+3 delay_ms=0.0 peak_db=0.00 rate=44100 saved=0
+LOG EQ save ok
+EQ on=1 bands=+0,+0,+0,+0,+0,+0,+0 preset=FLAT kar=OFF method=HQ mix=100 band=200-6000 sharp=2 floor=0 dom=0 gain=+3 delay_ms=0.0 peak_db=0.00 rate=44100 saved=1

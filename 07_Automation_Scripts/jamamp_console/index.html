@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แผงควบคุม JamSpeaker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* หน้าตาแบบแผงหน้าเครื่องเสียง: พื้นเข้ม ตัวเลขเรืองแสง ปุ่มใหญ่กดง่ายที่โต๊ะทำงาน
+     เลือกโทนเดียวคือโทนมืดโดยตั้งใจ เพราะใช้ข้างบอร์ดที่มีไฟ LED และจอสว่างอยู่แล้ว */
+  :root {
+    --panel:#12161c;        /* ตัวเครื่อง */
+    --panel-2:#1a2027;      /* แผงย่อย */
+    --panel-3:#232c35;      /* ปุ่มพัก */
+    --edge:#2f3a45;
+    --ink:#eef3f8;
+    --ink-soft:#93a1b0;
+    --copper:#d98b3f;       /* สีเน้นหลัก มาจากสีลายทองแดง */
+    --copper-dim:#7a4e22;
+    --live:#5ec581;         /* สถานะดี */
+    --warn:#e3a44a;
+    --bad:#ef6a5e;
+    --font:"IBM Plex Sans Thai","Leelawadee UI",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:
+           radial-gradient(1200px 600px at 20% -10%, #1b232c 0%, var(--panel) 55%);
+         color:var(--ink); font-family:var(--font); line-height:1.5; min-height:100vh; }
+
+  /* ---------- แถบบน ---------- */
+  .bar { position:sticky; top:0; z-index:20; backdrop-filter:blur(8px);
+         background:rgba(18,22,28,.88); border-bottom:1px solid var(--edge);
+         padding:10px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
+  .brand .mark { width:30px; height:30px; border-radius:8px; display:grid; place-items:center;
+                 background:linear-gradient(145deg,var(--copper),var(--copper-dim)); color:#17202a;
+                 font-weight:700; font-size:0.95rem; }
+  .brand h1 { font-size:1rem; margin:0; letter-spacing:.01em; }
+  .brand span { display:block; font-size:0.72rem; color:var(--ink-soft); font-family:var(--mono); }
+  .lamp { display:inline-flex; align-items:center; gap:7px; font-size:0.82rem; color:var(--ink-soft); }
+  .lamp i { width:9px; height:9px; border-radius:50%; background:var(--bad); box-shadow:0 0 0 0 rgba(0,0,0,0); }
+  .lamp.on i { background:var(--live); box-shadow:0 0 8px var(--live); }
+
+  button { font:inherit; cursor:pointer; border-radius:9px; border:1px solid var(--edge);
+           background:var(--panel-3); color:var(--ink); padding:8px 14px; font-size:0.86rem;
+           transition:border-color .12s, background .12s; }
+  button:hover:not(:disabled) { border-color:var(--copper); }
+  button:disabled { opacity:.38; cursor:not-allowed; }
+  button.cta { background:linear-gradient(145deg,var(--copper),var(--copper-dim)); color:#17202a;
+               border-color:transparent; font-weight:600; }
+  /* ปุ่มที่ทำให้ชิปขยายร้อนหรือกินกระแสสูง ต้องเห็นว่าไม่ใช่ปุ่มกดเล่น */
+  button.danger { border-color:var(--bad); color:var(--bad); }
+  button.danger:hover:not(:disabled) { border-color:var(--bad); background:rgba(239,106,94,.12); }
+
+  /* ---------- โครงหน้า ---------- */
+  .wrap { max-width:1120px; margin:0 auto; padding:18px; display:grid; gap:16px;
+          grid-template-columns:repeat(12,1fr); }
+  .card { background:var(--panel-2); border:1px solid var(--edge); border-radius:14px; padding:16px; }
+  .card > h2 { margin:0 0 2px; font-size:0.95rem; display:flex; align-items:center; gap:8px; }
+  .card > p.sub { margin:0 0 14px; font-size:0.78rem; color:var(--ink-soft); }
+  .span6 { grid-column:span 6; } .span4 { grid-column:span 4; }
+  .span8 { grid-column:span 8; } .span12 { grid-column:span 12; }
+  @media (max-width:880px){ .span6,.span4,.span8 { grid-column:span 12; } }
+
+  /* ---------- แถวสถานะ ---------- */
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:10px; }
+  .tile { background:var(--panel-3); border:1px solid var(--edge); border-radius:11px; padding:10px 12px; }
+  .tile b { display:block; font-family:var(--mono); font-size:1.18rem; font-weight:600;
+            font-variant-numeric:tabular-nums; }
+  .tile span { font-size:0.72rem; color:var(--ink-soft); }
+  .tile.good b { color:var(--live); } .tile.warn b { color:var(--warn); } .tile.bad b { color:var(--bad); }
+
+  /* ---------- ปุ่มเลือกโหมด ---------- */
+  .seg { display:grid; grid-auto-flow:column; gap:8px; }
+  .seg.wrap2 { grid-auto-flow:row; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); }
+  .seg button { padding:12px 10px; font-size:0.88rem; }
+  .seg button[aria-pressed="true"] { background:linear-gradient(145deg,var(--copper),var(--copper-dim));
+                                     color:#17202a; border-color:transparent; font-weight:600; }
+
+  /* ---------- แถบเลื่อน ---------- */
+  .slider { margin-top:14px; }
+  .slider .top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+  .slider label { font-size:0.82rem; color:var(--ink-soft); }
+  .slider output { font-family:var(--mono); font-size:1rem; font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; height:26px; background:transparent; -webkit-appearance:none; }
+  input[type=range]::-webkit-slider-runnable-track { height:6px; border-radius:99px; background:var(--panel-3); border:1px solid var(--edge); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; margin-top:-9px;
+      border-radius:50%; background:linear-gradient(145deg,#f0f4f8,#aeb9c4); border:1px solid #6b7682; }
+  input[type=range]::-moz-range-track { height:6px; border-radius:99px; background:var(--panel-3); border:1px solid var(--edge); }
+  input[type=range]::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background:#e7edf3; border:1px solid #6b7682; }
+
+  /* ---------- ปรับเสียงเจ็ดย่าน แบบกราฟิกอีคิว ----------
+     แถบตั้งเจ็ดแถบเรียงจากต่ำไปสูง ตำแหน่งหัวแถบรวมกันจึงอ่านเป็นรูปเส้นโค้งได้
+     ทันทีโดยไม่ต้องอ่านตัวเลขทีละย่าน */
+  .eqrow { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:14px;
+           background:var(--panel-3); border:1px solid var(--edge); border-radius:11px;
+           padding:12px 8px 10px; position:relative; }
+  /* เส้น 0 dB พาดทั้งแถว ให้เห็นทันทีว่าย่านไหนยกขึ้นหรือกดลงจากค่ากลาง
+     ตำแหน่งจริงวัดจากกึ่งกลางแถบแรกตอนสร้างหน้า แล้วเขียนลงตัวแปร --zero */
+  .eqrow::before { content:""; position:absolute; left:10px; right:10px; top:var(--zero,111px);
+                   height:1px; background:rgba(217,139,63,.38); }
+  .eqband { display:flex; flex-direction:column; align-items:center; gap:6px; position:relative; }
+  .eqband output { font-family:var(--mono); font-size:0.8rem; font-variant-numeric:tabular-nums;
+                   color:var(--ink); height:18px; line-height:18px; }
+  .eqband label { font-family:var(--mono); font-size:0.7rem; color:var(--ink-soft);
+                  height:14px; line-height:14px; }
+
+  /* แถบตั้ง: ต้องเขียนรางและหัวแถบเองทั้งหมด เพราะกฎของแถบนอนด้านบนบังคับ
+     ความสูงราง 6px ไว้ ซึ่งพอหมุนเป็นแนวตั้งแล้วจะกลายเป็นรางที่มองไม่เห็น */
+  input[type=range].vert { -webkit-appearance:none; appearance:none;
+                           writing-mode:vertical-lr; direction:rtl;
+                           width:26px; height:150px; position:relative; z-index:1; }
+  input[type=range].vert::-webkit-slider-runnable-track {
+      width:6px; height:150px; border-radius:99px; background:var(--panel);
+      border:1px solid var(--edge); }
+  input[type=range].vert::-webkit-slider-thumb {
+      -webkit-appearance:none; width:22px; height:22px; margin-left:-9px; border-radius:50%;
+      background:linear-gradient(145deg,#f0f4f8,#aeb9c4); border:1px solid #6b7682; }
+  input[type=range].vert::-moz-range-track {
+      width:6px; height:150px; border-radius:99px; background:var(--panel);
+      border:1px solid var(--edge); }
+  input[type=range].vert::-moz-range-thumb {
+      width:20px; height:20px; border-radius:50%; background:#e7edf3; border:1px solid #6b7682; }
+  .eqband.touched output { color:var(--copper); }
+
+  .row { display:flex; flex-wrap:wrap; gap:8px; }
+  details { margin-top:4px; }
+  details > summary { cursor:pointer; list-style:none; font-size:0.86rem; color:var(--copper);
+                      padding:10px 0; display:flex; align-items:center; gap:8px; }
+  details > summary::-webkit-details-marker { display:none; }
+  details > summary::before { content:"＋"; font-family:var(--mono); }
+  details[open] > summary::before { content:"－"; }
+  .hint { font-size:0.78rem; color:var(--ink-soft); margin:8px 0 0; }
+  #log { font-family:var(--mono); font-size:0.73rem; background:#0b0f14; color:#b9ccdd;
+         border:1px solid var(--edge); border-radius:10px; padding:10px; height:230px;
+         overflow-y:auto; white-space:pre-wrap; margin-top:10px; }
+  #log .me { color:var(--copper); }
+  .cmdrow { display:flex; gap:8px; margin-top:8px; }
+  .cmdrow input { flex:1; min-width:0; font:inherit; font-family:var(--mono); font-size:0.84rem;
+                  padding:9px 12px; border-radius:9px; border:1px solid var(--edge);
+                  background:var(--panel-3); color:var(--ink); }
+  .notice { background:rgba(227,164,74,.12); border:1px solid rgba(227,164,74,.35); color:var(--warn);
+            border-radius:10px; padding:10px 12px; font-size:0.82rem; margin:0 0 14px; }
+  :focus-visible { outline:2px solid var(--copper); outline-offset:2px; }
+
+  /* ---------- บอกว่าปุ่มไหนใช้อยู่ และคำสั่งถึงบอร์ดหรือยัง ---------- */
+  .seg button { position:relative; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .seg button .led { width:9px; height:9px; border-radius:50%; background:#495765; flex:none;
+                     transition:background .15s, box-shadow .15s; }
+  .seg button[aria-pressed="true"] .led { background:#17202a; box-shadow:0 0 0 3px rgba(23,32,42,.25); }
+  .seg button .tagUse { font-size:0.68rem; font-weight:600; letter-spacing:.02em;
+                        background:rgba(23,32,42,.22); border-radius:999px; padding:1px 7px; display:none; }
+  .seg button[aria-pressed="true"] .tagUse { display:inline; }
+
+  /* กำลังส่ง: ขอบวิ่งจนกว่าบอร์ดจะยืนยัน */
+  .seg button.pending { border-color:var(--copper); box-shadow:inset 0 0 0 1px var(--copper); }
+  .seg button.pending .led { background:var(--copper); animation:blink .6s steps(2,start) infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+  .seg button.noreply { border-color:var(--bad); }
+  .seg button.noreply .led { background:var(--bad); animation:none; }
+
+  /* ล็อกหน้าจอจนกว่าจะเชื่อมต่อ จะได้รู้ว่าทำไมกดแล้วไม่มีอะไรเกิดขึ้น */
+  body.locked .card:not(#statusCard) { opacity:.42; pointer-events:none; filter:saturate(.4); }
+  .lockMsg { display:flex; align-items:center; gap:10px; background:rgba(217,139,63,.12);
+             border:1px solid rgba(217,139,63,.4); color:var(--copper); border-radius:10px;
+             padding:10px 12px; font-size:0.84rem; margin:0 0 14px; }
+  body:not(.locked) .lockMsg { display:none; }
+
+  /* ความสดของข้อมูล */
+  .fresh { font-family:var(--mono); font-size:0.72rem; color:var(--ink-soft); margin-top:10px; }
+  .fresh.stale { color:var(--warn); }
+
+  /* แถบแจ้งคำสั่งล่าสุด */
+  #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
+           background:var(--panel-3); border:1px solid var(--copper); color:var(--ink);
+           padding:9px 16px; border-radius:999px; font-size:0.84rem; font-family:var(--mono);
+           opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:50; }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast.ok { border-color:var(--live); }
+  #toast.err { border-color:var(--bad); color:var(--bad); }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand">
+    <div class="mark">JS</div>
+    <div>
+      <h1>แผงควบคุม JamSpeaker</h1>
+      <span id="sub">ยังไม่ได้เชื่อมต่อ</span>
+    </div>
+  </div>
+  <span class="lamp" id="lamp"><i></i><span id="lampText">ออฟไลน์</span></span>
+  <button class="cta" id="connect">เชื่อมต่อบอร์ด</button>
+  <button id="disconnect" disabled>ตัดการเชื่อมต่อ</button>
+</div>
+
+<div class="wrap">
+
+  <div class="card span12" id="statusCard">
+    <div class="notice" id="browserWarn" hidden>เบราว์เซอร์นี้ไม่รองรับ Web Serial ให้เปิดหน้านี้ด้วย Chrome หรือ Edge</div>
+    <div class="lockMsg">ยังไม่ได้เชื่อมต่อบอร์ด ปุ่มด้านล่างจึงยังกดไม่ได้ กดปุ่ม “เชื่อมต่อบอร์ด” มุมขวาบนก่อน</div>
+    <div class="tiles">
+      <div class="tile"><b id="tVol">—</b><span>ระดับเสียง</span></div>
+      <div class="tile"><b id="tKar">—</b><span>คาราโอเกะ</span></div>
+      <div class="tile"><b id="tPreset">—</b><span>โทนเสียง</span></div>
+      <div class="tile"><b id="tDelay">—</b><span>ความหน่วง</span></div>
+      <div class="tile"><b id="tBuf">—</b><span>บัฟเฟอร์เสียง</span></div>
+      <div class="tile"><b id="tUnder">—</b><span>เสียงขาด ต่อวินาที</span></div>
+      <div class="tile"><b id="tSrc">—</b><span>สตรีมจากต้นทาง</span></div>
+      <div class="tile"><b id="tLoad">—</b><span>ภาระ CPU</span></div>
+      <div class="tile"><b id="tPlay">—</b><span>สถานะเพลง</span></div>
+      <div class="tile"><b id="tBrown">—</b><span>ไฟตก (brownout)</span></div>
+    </div>
+    <div class="fresh" id="fresh">ยังไม่มีข้อมูลจากบอร์ด</div>
+  </div>
+
+  <div class="card span6">
+    <h2>คาราโอเกะ</h2>
+    <p class="sub">ตัดเสียงร้องหรือเหลือเฉพาะเสียงร้อง</p>
+    <div class="seg">
+      <button data-mode="OFF" data-cmd="KAR OFF">ปิด</button>
+      <button data-mode="CUT" data-cmd="KAR CUT">ตัดเสียงร้อง</button>
+      <button data-mode="VOICE" data-cmd="KAR VOICE">เหลือเสียงร้อง</button>
+    </div>
+    <div class="slider">
+      <div class="top"><label for="mix">ความแรง</label><output id="mixVal">—</output></div>
+      <input type="range" id="mix" min="0" max="100" value="100">
+    </div>
+    <div class="slider">
+      <div class="top"><label for="gain">ชดเชยความดัง</label><output id="gainVal">—</output></div>
+      <input type="range" id="gain" min="-6" max="12" value="3">
+    </div>
+    <details>
+      <summary>ตั้งค่าขั้นสูงของคาราโอเกะ</summary>
+      <div class="slider">
+        <div class="top"><label for="sharp">ความคมของการตัดสิน</label><output id="sharpVal">—</output></div>
+        <input type="range" id="sharp" min="1" max="8" value="2">
+      </div>
+      <div class="slider">
+        <div class="top"><label for="floor">เกณฑ์ว่าถือว่าอยู่กลาง</label><output id="floorVal">—</output></div>
+        <input type="range" id="floor" min="0" max="90" value="0">
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button data-cmd="KAR METHOD HQ">วิธีคุณภาพสูง</button>
+        <button data-cmd="KAR METHOD FAST">วิธีเร็ว ไม่หน่วง</button>
+        <button data-cmd="KAR TEST">ทดสอบความแม่น</button>
+      </div>
+      <p class="hint">ความคมสูง = เลือกเฉพาะเสียงที่อยู่กลางเวทีจริง ๆ ดนตรีเสียหายน้อยลงแต่เสียงร้องอาจเหลือ</p>
+    </details>
+  </div>
+
+  <div class="card span6">
+    <h2>เสียงและการเล่น</h2>
+    <p class="sub">ระดับเสียงส่งไปที่มือถือด้วย จึงเห็นค่าตรงกันสองฝั่ง</p>
+    <div class="slider">
+      <div class="top"><label for="vol">ระดับเสียง</label><output id="volVal">—</output></div>
+      <input type="range" id="vol" min="0" max="127" value="96">
+    </div>
+    <div class="seg wrap2" style="margin-top:14px">
+      <button data-cmd="PREV">เพลงก่อนหน้า</button>
+      <button data-cmd="PLAY">เล่น / หยุด</button>
+      <button data-cmd="NEXT">เพลงถัดไป</button>
+    </div>
+    <details>
+      <summary>กดปุ่มเสมือนบนบอร์ด</summary>
+      <div class="row">
+        <button data-cmd="BTN W">W เสียงขึ้น</button>
+        <button data-cmd="BTN S">S เสียงลง</button>
+        <button data-cmd="BTN A">A ก่อนหน้า</button>
+        <button data-cmd="BTN D">D ถัดไป</button>
+        <button data-cmd="BTN EL">กด E ค้าง เข้าเมนู</button>
+        <button data-cmd="BTN E">E ปิดเมนูและบันทึก</button>
+      </div>
+    </details>
+  </div>
+
+  <div class="card span8">
+    <h2>โทนเสียง 7 ย่าน</h2>
+    <p class="sub">เลือกชุดตามแนวเพลงก่อน แล้วค่อยเลื่อนแต่ละย่านทีละ 1 dB ช่วง −12 ถึง +12</p>
+    <div class="seg wrap2">
+      <button data-preset="FLAT" data-cmd="EQ PRESET FLAT">เรียบ</button>
+      <button data-preset="POP" data-cmd="EQ PRESET POP">ป็อป</button>
+      <button data-preset="ROCK" data-cmd="EQ PRESET ROCK">ร็อก</button>
+      <button data-preset="JAZZ" data-cmd="EQ PRESET JAZZ">แจ๊ส</button>
+      <button data-preset="ACOUSTIC" data-cmd="EQ PRESET ACOUSTIC">อะคูสติก</button>
+      <button data-preset="VOCAL" data-cmd="EQ PRESET VOCAL">เสียงร้อง</button>
+      <button data-preset="BASS" data-cmd="EQ PRESET BASS">เบสหนัก</button>
+    </div>
+    <div class="eqrow" id="eqRow"></div>
+    <div class="row" style="margin-top:12px">
+      <button data-cmd="EQ RESET">คืนค่าเรียบทุกย่าน</button>
+      <button data-cmd="EQ ON">เปิด EQ</button>
+      <button data-cmd="EQ OFF">ปิด EQ</button>
+      <button class="cta" data-cmd="EQ SAVE">บันทึกลงบอร์ด</button>
+    </div>
+    <p class="hint">ช่อง “โทนเสียง” ด้านบนจะขึ้นว่า “ตั้งเอง” ทันทีที่เลื่อนจนค่าไม่ตรงกับชุดใดชุดหนึ่ง เส้นบาง ๆ กลางแถบคือ 0 dB</p>
+  </div>
+
+  <div class="card span4">
+    <h2>ทดสอบ</h2>
+    <p class="sub">เสียงทดสอบจะแทนเพลงชั่วคราว 3 วินาที ต้องเปิดเพลงอยู่</p>
+    <div class="seg wrap2">
+      <button data-cmd="TONE L 1000 3000">ซ้ายข้างเดียว</button>
+      <button data-cmd="TONE R 1000 3000">ขวาข้างเดียว</button>
+      <button data-cmd="TONE BOTH 1000 3000">สองข้างเฟสเดียวกัน</button>
+      <button data-cmd="TONE SIDE 1000 3000">สองข้างกลับเฟส</button>
+    </div>
+    <p class="hint">ถ้า “สองข้างกลับเฟส” เงียบไปข้างหนึ่ง แปลว่าชิปขยายตัวนั้นอยู่โหมดเฉลี่ยสองช่อง ให้กลับไปวัดขา SD</p>
+    <details>
+      <summary>ทดสอบไฟเลี้ยง</summary>
+      <div class="row">
+        <button class="danger" data-cmd="TONE BOTH 1000 5000 100">เสียงเต็มกำลัง 5 วินาที</button>
+        <button data-cmd="TONE BOTH 1000 5000 50">ครึ่งกำลัง 5 วินาที</button>
+        <button data-cmd="BROWNOUT">อ่านตัวนับไฟตก</button>
+        <button data-cmd="BROWNOUT RESET">ล้างตัวนับไฟตก</button>
+      </div>
+      <p class="hint">เสียงเต็มกำลังคือโหลดหนักที่สุดที่ภาคขยายรับได้ ใช้หาสาเหตุบอร์ดดับตอนเร่งเสียง
+        อย่ากดค้างกันหลายรอบติดกัน ชิปจะร้อน ขั้นตอนการวัดอยู่ใน
+        08_Hardware_PCB/แก้ปัญหาไฟตก_ขั้นตอนการวัด.txt</p>
+    </details>
+    <details>
+      <summary>เครื่องมือช่าง</summary>
+      <div class="row">
+        <button data-cmd="INFO">สถานะรวม</button>
+        <button data-cmd="STAT RESET">ล้างตัวนับ</button>
+        <button data-cmd="BLE">สถานะ BLE</button>
+        <button data-cmd="BLE SLOW">ให้ BLE หลบ</button>
+        <button data-cmd="BLE FAST">BLE แบบเดิม</button>
+        <button data-cmd="PINS ON">ดูสถานะปุ่ม</button>
+        <button data-cmd="PINS OFF">หยุดดูปุ่ม</button>
+      </div>
+    </details>
+  </div>
+
+  <div class="card span12">
+    <h2>บันทึกจากบอร์ด</h2>
+    <p class="sub">พิมพ์คำสั่งเองได้ เช่น <code>KAR BAND 200 6000</code></p>
+    <div class="row">
+      <button id="autoBtn" aria-pressed="true">อัปเดตสถานะอัตโนมัติ</button>
+      <button id="clear">ล้างบันทึก</button>
+    </div>
+    <div id="log"></div>
+    <div class="cmdrow">
+      <input id="cmd" placeholder="พิมพ์คำสั่งแล้วกด Enter">
+      <button id="send">ส่ง</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  var port = null, writer = null, reading = false, poll = null, pollStep = 0, auto = true;
+  var $ = function (id) { return document.getElementById(id); };
+  var logEl = $('log');
+  var lastReply = 0;                 /* เวลาที่บอร์ดตอบครั้งล่าสุด */
+  var pendingBtn = null, pendingTimer = null;
+
+  document.body.classList.add('locked');
+
+  /* ย่านความถี่ต้องตรงกับ EQ_BAND_FREQS ใน main/eq_dsp.h และเรียงลำดับเดียวกัน
+     คำสั่งที่ส่งคือ "EQ BAND <1..7> <dB>" จึงอ้างด้วยหมายเลขย่าน ไม่ใช่ชื่อย่าน */
+  var BAND_HZ = [100, 200, 400, 800, 1600, 3200, 6400];
+  var BAND_LABEL = ['100', '200', '400', '800', '1.6k', '3.2k', '6.4k'];
+  (function buildBands() {
+    var row = $('eqRow');
+    BAND_HZ.forEach(function (hz, i) {
+      var box = document.createElement('div');
+      box.className = 'eqband';
+      box.innerHTML =
+        '<output id="eqv' + i + '">—</output>' +
+        '<input type="range" class="vert" id="eqs' + i + '" data-bandno="' + (i + 1) + '"' +
+        ' min="-12" max="12" step="1" value="0" aria-label="' + hz + ' Hz">' +
+        '<label for="eqs' + i + '">' + BAND_LABEL[i] + '</label>';
+      row.appendChild(box);
+    });
+    /* วัดกึ่งกลางแถบจริงแล้วค่อยวางเส้น 0 dB จะได้ตรงแม้ฟอนต์เปลี่ยนความสูง
+       วัดอีกรอบหลังฟอนต์โหลดเสร็จ เพราะรอบแรกยังเป็นฟอนต์สำรองของระบบ */
+    function placeZero() {
+      var r0 = row.getBoundingClientRect(), s0 = $('eqs0').getBoundingClientRect();
+      row.style.setProperty('--zero', (s0.top - r0.top + s0.height / 2) + 'px');
+    }
+    requestAnimationFrame(placeZero);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeZero);
+  })();
+
+  /* ไฟเล็กและป้าย "ใช้อยู่" ในปุ่มเลือกโหมด ใส่ด้วยสคริปต์จะได้ไม่ต้องแก้ทุกปุ่มเอง */
+  document.querySelectorAll('[data-mode],[data-preset]').forEach(function (b) {
+    var led = document.createElement('i'); led.className = 'led';
+    var tag = document.createElement('span'); tag.className = 'tagUse'; tag.textContent = 'ใช้อยู่';
+    b.insertBefore(led, b.firstChild);
+    b.appendChild(tag);
+  });
+
+  function toast(msg, kind) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.className = 'show' + (kind ? ' ' + kind : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.className = ''; }, 1800);
+  }
+
+  if (!('serial' in navigator)) {
+    $('browserWarn').hidden = false;
+    $('connect').disabled = true;
+  }
+
+  /* ---------- บันทึก ---------- */
+  function log(line, mine) {
+    var t = new Date().toLocaleTimeString('th-TH', { hour12: false });
+    var row = document.createElement('div');
+    if (mine) row.className = 'me';
+    row.textContent = '[' + t + '] ' + line;
+    logEl.appendChild(row);
+    while (logEl.childElementCount > 400) logEl.removeChild(logEl.firstChild);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  /* ---------- สถานะที่อ่านกลับมาจากบอร์ด ---------- */
+  var st = {};
+  function num(line, re) { var m = line.match(re); return m ? m[1] : null; }
+
+  function parse(line) {
+    lastReply = Date.now();
+    if (line.indexOf('EQ on=') === 0) {
+      st.eqOn    = num(line, /on=(\d)/);
+      /* bands=+2,+1,0,-1,+1,+2,+2 -- ค่าทั้งเจ็ดย่านมาในฟิลด์เดียว */
+      var bands  = num(line, /bands=([-+\d,]+)/);
+      st.bands   = bands ? bands.split(',').map(Number) : st.bands;
+      st.preset  = num(line, /preset=(\w+)/);
+      st.kar     = num(line, /kar=(\w+)/);
+      st.method  = num(line, /method=(\w+)/);
+      st.mix     = num(line, /mix=(\d+)/);
+      st.sharp   = num(line, /sharp=(\d+)/);
+      st.floor   = num(line, /floor=(\d+)/);
+      st.gain    = num(line, /gain=([+-]?\d+)/);
+      st.delay   = num(line, /delay_ms=([\d.]+)/);
+      render();
+    } else if (line.indexOf('INFO rate=') === 0) {
+      st.volume = num(line, /volume=(\d+)/);
+      render();
+    } else if (line.indexOf('INFO underruns=') === 0) {
+      /* นับเป็นอัตราต่อวินาที ไม่ใช่ยอดสะสม เพราะตอนเดินหาจุดรบกวนต้องดูว่า
+         ขยับแล้วดีขึ้นหรือแย่ลงทันที ยอดสะสมมีแต่เพิ่มขึ้นอย่างเดียว */
+      var now = Date.now();
+      var n = +num(line, /underruns=(\d+)/);
+      if (st.underRaw != null && now > st.underAt && n >= st.underRaw) {
+        st.rate = ((n - st.underRaw) / ((now - st.underAt) / 1000)).toFixed(1);
+      }
+      st.underRaw = n;
+      st.underAt = now;
+      st.under = n;
+      st.stalls = num(line, /stalls=(\d+)/);
+      st.src = num(line, /src=(\w+)/);
+      render();
+    } else if (line.indexOf('INFO brownouts=') === 0) {
+      st.brown = num(line, /brownouts=(\d+)/);
+      render();
+    } else if (line.indexOf('EVT BUF') === 0) {
+      var p = line.split(/\s+/);
+      if (p.length > 7) { st.bufMs = p[4]; st.under = p[6]; render(); }
+    } else if (line.indexOf('SEP STAT') === 0 || line.indexOf('EQ STAT') === 0) {
+      st.load = num(line, /load_pct=([\d.]+)/);
+      render();
+    } else if (line.indexOf('UI ') === 0) {
+      st.playing = num(line, /playing=(\d)/);
+      st.volume = num(line, /vol=(\d+)/) || st.volume;
+      render();
+    }
+  }
+
+  var KAR_TH = { OFF: 'ปิด', CUT: 'ตัดเสียงร้อง', VOICE: 'เหลือเสียงร้อง' };
+  var PRESET_TH = { FLAT: 'เรียบ', POP: 'ป็อป', ROCK: 'ร็อก', JAZZ: 'แจ๊ส',
+                    ACOUSTIC: 'อะคูสติก', VOCAL: 'เสียงร้อง', BASS: 'เบสหนัก',
+                    CUSTOM: 'ตั้งเอง' };
+
+  function render() {
+    $('tVol').textContent    = st.volume != null ? st.volume + '/127' : '—';
+    $('tKar').textContent    = st.kar ? (KAR_TH[st.kar] || st.kar) : '—';
+    $('tPreset').textContent = st.preset ? (PRESET_TH[st.preset] || st.preset) : '—';
+    $('tDelay').textContent  = st.delay != null ? st.delay + ' ms' : '—';
+    $('tBuf').textContent    = st.bufMs != null ? st.bufMs + ' ms' : '—';
+    $('tUnder').textContent  = st.rate != null ? st.rate : '—';
+    $('tLoad').textContent   = st.load != null ? st.load + '%' : '—';
+    $('tPlay').textContent   = st.playing == null ? '—' : (st.playing === '1' ? 'กำลังเล่น' : 'หยุด');
+
+    tone('tBuf', st.bufMs == null ? null : (+st.bufMs > 20 ? 'good' : (+st.bufMs > 5 ? 'warn' : 'bad')));
+    /* ศูนย์คือดี ต่ำกว่าหนึ่งครั้งต่อวินาทีพอรับได้ มากกว่านั้นคือได้ยินชัด */
+    tone('tUnder', st.rate == null ? null
+         : (+st.rate === 0 ? 'good' : (+st.rate < 1 ? 'warn' : 'bad')));
+    var SRC_TH = { idle: 'ไม่ได้เล่น', ok: 'ปกติ', slow: 'มาช้า', stalled: 'ต้นทางค้าง' };
+    $('tSrc').textContent = st.src ? (SRC_TH[st.src] || st.src) : '—';
+    tone('tSrc', st.src == null ? null
+         : (st.src === 'ok' ? 'good' : (st.src === 'idle' ? null : 'bad')));
+    tone('tLoad', st.load == null ? null : (+st.load < 50 ? 'good' : (+st.load < 80 ? 'warn' : 'bad')));
+    $('tBrown').textContent = st.brown == null ? '—' : st.brown + ' ครั้ง';
+    tone('tBrown', st.brown == null ? null : (+st.brown === 0 ? 'good' : 'bad'));
+
+    if (st.bands) {
+      BAND_HZ.forEach(function (hz, i) {
+        var el = $('eqs' + i);
+        var v  = st.bands[i];
+        if (v == null) return;
+        if (!el.dataset.dragging) el.value = v;
+        $('eqv' + i).textContent = (v > 0 ? '+' : '') + v;
+        el.parentElement.classList.toggle('touched', v !== 0);
+      });
+    }
+
+    press('[data-mode]', 'mode', st.kar);
+    press('[data-preset]', 'preset', st.preset);
+    setSlider('vol', 'volVal', st.volume, function (v) { return v + ' / 127'; });
+    setSlider('mix', 'mixVal', st.mix, function (v) { return v + '%'; });
+    setSlider('gain', 'gainVal', st.gain, function (v) { return (v > 0 ? '+' : '') + v + ' dB'; });
+    setSlider('sharp', 'sharpVal', st.sharp, function (v) { return v; });
+    setSlider('floor', 'floorVal', st.floor, function (v) { return v + '%'; });
+
+    var bits = [];
+    if (st.method) bits.push('วิธี ' + st.method);
+    if (st.eqOn)   bits.push('EQ ' + (st.eqOn === '1' ? 'เปิด' : 'ปิด'));
+    $('sub').textContent = bits.length ? bits.join(' · ') : 'เชื่อมต่อแล้ว';
+  }
+  function fmt(v) { return (+v > 0 ? '+' : '') + v + ' dB'; }
+  function tone(id, cls) {
+    var el = $(id).parentElement;
+    el.classList.remove('good', 'warn', 'bad');
+    if (cls) el.classList.add(cls);
+  }
+  function press(sel, key, value) {
+    document.querySelectorAll(sel).forEach(function (b) {
+      var active = b.dataset[key] === value;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      /* บอร์ดยืนยันมาแล้ว: เลิกกะพริบ */
+      if (active && b === pendingBtn) {
+        clearTimeout(pendingTimer);
+        b.classList.remove('pending', 'noreply');
+        pendingBtn = null;
+        toast('บอร์ดรับคำสั่งแล้ว', 'ok');
+      }
+      if (b !== pendingBtn) b.classList.remove('pending', 'noreply');
+    });
+  }
+
+  /* กดปุ่มโหมด: ไฮไลต์ทันทีแบบรอยืนยัน ถ้าบอร์ดไม่ตอบใน 2 วินาทีจะขึ้นเตือน */
+  function markPending(btn) {
+    if (!btn) return;
+    if (pendingBtn) pendingBtn.classList.remove('pending');
+    pendingBtn = btn;
+    btn.classList.remove('noreply');
+    btn.classList.add('pending');
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(function () {
+      if (pendingBtn === btn) {
+        btn.classList.remove('pending');
+        btn.classList.add('noreply');
+        toast('บอร์ดไม่ตอบ ลองกดอีกครั้ง', 'err');
+        pendingBtn = null;
+      }
+    }, 2000);
+  }
+  function setSlider(id, outId, value, fmtFn) {
+    if (value == null) return;
+    var el = $(id);
+    if (!el.dataset.dragging) el.value = value;
+    $(outId).textContent = fmtFn(value);
+  }
+
+  /* ---------- การเชื่อมต่อ ---------- */
+  async function connect() {
+    try {
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      /* ไม่ส่ง DTR และ RTS เพื่อไม่ให้บอร์ดรีเซ็ตตอนเชื่อมต่อ */
+      await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+      writer = port.writable.getWriter();
+      reading = true;
+      $('lamp').classList.add('on');
+      $('lampText').textContent = 'เชื่อมต่อแล้ว';
+      $('connect').disabled = true;
+      $('disconnect').disabled = false;
+      document.body.classList.remove('locked');
+      toast('เชื่อมต่อบอร์ดแล้ว', 'ok');
+      log('เชื่อมต่อบอร์ดแล้วที่ 115200');
+      readLoop();
+      send('EQ'); setTimeout(function () { send('INFO'); }, 250);
+      startPoll();
+    } catch (e) {
+      log('เชื่อมต่อไม่สำเร็จ: ' + e.message);
+    }
+  }
+
+  async function readLoop() {
+    var dec = new TextDecoder('utf-8'), buf = '';
+    var reader = port.readable.getReader();
+    try {
+      while (reading) {
+        var r = await reader.read();
+        if (r.done) break;
+        buf += dec.decode(r.value, { stream: true });
+        var lines = buf.split('\n');
+        buf = lines.pop();
+        lines.forEach(function (l) {
+          l = l.replace(/\r$/, '');
+          if (!l) return;
+          log(l);
+          parse(l);
+        });
+      }
+    } catch (e) {
+      log('การอ่านหยุด: ' + e.message);
+    } finally { reader.releaseLock(); }
+  }
+
+  async function send(cmd) {
+    if (!writer) { log('ยังไม่ได้เชื่อมต่อบอร์ด'); return; }
+    log('> ' + cmd, true);
+    await writer.write(new TextEncoder().encode(cmd + '\n'));
+  }
+
+  async function disconnect() {
+    reading = false; stopPoll();
+    try { if (writer) { writer.releaseLock(); writer = null; } } catch (e) {}
+    try { if (port) { await port.close(); port = null; } } catch (e) {}
+    $('lamp').classList.remove('on');
+    $('lampText').textContent = 'ออฟไลน์';
+    $('sub').textContent = 'ยังไม่ได้เชื่อมต่อ';
+    $('connect').disabled = false;
+    $('disconnect').disabled = true;
+    document.body.classList.add('locked');
+    lastReply = 0;
+    log('ตัดการเชื่อมต่อแล้ว พอร์ตว่างให้โปรแกรมอื่นใช้ได้');
+  }
+
+  /* ---------- อัปเดตสถานะเอง ---------- */
+  /* INFO ถามทุกวินาทีเพราะเป็นตัวที่ใช้เดินหาจุดรบกวน ต้องตอบสนองทันทีที่ขยับ
+     ส่วน BROWNOUT นาน ๆ ครั้งพอ เพราะมันไปเปิดหน่วยความจำถาวรทุกครั้งที่อ่าน
+     (วัดแล้วว่าการถามถี่ไม่ได้ทำให้เสียงขาดเพิ่ม 160 เทียบกับ 173 ครั้งใน 32
+     วินาที แต่ไม่มีเหตุผลให้ไปแตะแฟลชบ่อยกว่าที่จำเป็น) */
+  function startPoll() {
+    stopPoll();
+    if (!auto) return;
+    poll = setInterval(function () {
+      if (!writer) return;
+      var slow = ['EQ', 'STAT', 'KAR STAT'];
+      send('INFO');
+      if (pollStep % 3 === 2) send(slow[(pollStep / 3 | 0) % slow.length]);
+      if (pollStep % 30 === 29) send('BROWNOUT');
+      pollStep++;
+    }, 1000);
+  }
+  function stopPoll() { if (poll) { clearInterval(poll); poll = null; } }
+
+  /* ---------- การกดปุ่ม ---------- */
+  document.getElementById('connect').addEventListener('click', connect);
+  document.getElementById('disconnect').addEventListener('click', disconnect);
+  document.querySelectorAll('[data-cmd]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.mode || b.dataset.preset) {
+        markPending(b);                       /* ไฮไลต์ทันที ไม่ต้องรอบอร์ด */
+      } else {
+        toast('ส่งคำสั่ง ' + b.dataset.cmd);
+      }
+      send(b.dataset.cmd);
+      setTimeout(function () { send('EQ'); }, 350);
+    });
+  });
+  /* แถบตั้งเจ็ดแถบ ส่งคำสั่งหลังหยุดเลื่อน 200 ms จะได้ไม่ยิงคำสั่งทุกสเต็ป
+     ขณะลาก (บอร์ดต้องสร้างสัมประสิทธิ์ใหม่ทุกครั้งที่ค่าเปลี่ยน) */
+  document.querySelectorAll('[data-bandno]').forEach(function (el, i) {
+    var timer = null;
+    el.addEventListener('pointerdown', function () { el.dataset.dragging = '1'; });
+    el.addEventListener('input', function () {
+      var v = +el.value;
+      $('eqv' + i).textContent = (v > 0 ? '+' : '') + v;
+      el.parentElement.classList.toggle('touched', v !== 0);
+      clearTimeout(timer);
+      timer = setTimeout(function () { send('EQ BAND ' + el.dataset.bandno + ' ' + v); }, 200);
+    });
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (ev) {
+      el.addEventListener(ev, function () { setTimeout(function () { delete el.dataset.dragging; }, 500); });
+    });
+  });
+
+  function wire(id, outId, cmdFor, fmtFn) {
+    var el = $(id), timer = null;
+    el.addEventListener('pointerdown', function () { el.dataset.dragging = '1'; });
+    el.addEventListener('input', function () {
+      $(outId).textContent = fmtFn(el.value);
+      clearTimeout(timer);
+      timer = setTimeout(function () { send(cmdFor(el.value)); }, 200);
+    });
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (ev) {
+      el.addEventListener(ev, function () { setTimeout(function () { delete el.dataset.dragging; }, 500); });
+    });
+  }
+  wire('vol', 'volVal', function (v) { return 'VOL ' + v; }, function (v) { return v + ' / 127'; });
+  wire('mix', 'mixVal', function (v) { return 'KAR MIX ' + v; }, function (v) { return v + '%'; });
+  wire('gain', 'gainVal', function (v) { return 'KAR GAIN ' + v; }, function (v) { return (v > 0 ? '+' : '') + v + ' dB'; });
+  wire('sharp', 'sharpVal', function (v) { return 'KAR SHARP ' + v; }, function (v) { return v; });
+  wire('floor', 'floorVal', function (v) { return 'KAR FLOOR ' + v; }, function (v) { return v + '%'; });
+
+  $('autoBtn').addEventListener('click', function () {
+    auto = !auto;
+    this.setAttribute('aria-pressed', auto ? 'true' : 'false');
+    this.textContent = auto ? 'อัปเดตสถานะอัตโนมัติ' : 'หยุดอัปเดตอัตโนมัติ';
+    if (auto) startPoll(); else stopPoll();
+  });
+  $('clear').addEventListener('click', function () { logEl.textContent = ''; });
+
+  /* นาฬิกาบอกว่าตัวเลขบนจอสดแค่ไหน ถ้าค้างเกิน 8 วินาทีจะเปลี่ยนเป็นสีเหลือง */
+  setInterval(function () {
+    var el = $('fresh');
+    if (!lastReply) {
+      el.textContent = writer ? 'รอข้อมูลจากบอร์ด' : 'ยังไม่มีข้อมูลจากบอร์ด';
+      el.classList.remove('stale');
+      return;
+    }
+    var sec = Math.round((Date.now() - lastReply) / 1000);
+    el.textContent = 'อัปเดตล่าสุดเมื่อ ' + sec + ' วินาทีที่แล้ว';
+    el.classList.toggle('stale', sec > 8);
+  }, 1000);
+  var cmdBox = $('cmd');
+  $('send').addEventListener('click', function () {
+    if (cmdBox.value.trim()) { send(cmdBox.value.trim()); cmdBox.value = ''; }
+  });
+  cmdBox.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && cmdBox.value.trim()) { send(cmdBox.value.trim()); cmdBox.value = ''; }
+  });
+})();
+</script>
+</body>
+</html>

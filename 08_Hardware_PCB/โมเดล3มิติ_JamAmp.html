@@ -1,0 +1,395 @@
+<title>โมเดลสามมิติ JamAmp</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  /* โมเดลเป็นพระเอกเต็มความกว้าง ปุ่มควบคุมอยู่ใต้ภาพ ตัวเลขอยู่ล่างสุด
+     โทนทองแดงกับเขียวแผ่นปรินต์ มาจากของจริงบนโต๊ะ */
+  :root {
+    --bg: #f3f5f8; --surface: #ffffff; --surface-2: #e8ecf2;
+    --ink: #1b2430; --ink-soft: #596677; --line: #c7d0db; --copper: #a85a1c;
+    --warn: #b3591a; --ok: #2a8449;
+    --font-body: "IBM Plex Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111720; --surface: #1a212b; --surface-2: #222b37;
+      --ink: #e7edf4; --ink-soft: #9aa8b9; --line: #334050; --copper: #e08a4a;
+      --warn: #eca954; --ok: #5ec581; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111720; --surface: #1a212b; --surface-2: #222b37;
+    --ink: #e7edf4; --ink-soft: #9aa8b9; --line: #334050; --copper: #e08a4a;
+    --warn: #eca954; --ok: #5ec581; color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.6; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; padding-block: 26px 60px; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 6px; line-height: 1.25; text-wrap: balance; }
+  .meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft);
+          text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 4px; }
+  .sub { color: var(--ink-soft); margin: 0 0 16px; max-width: 70ch; }
+  h2 { font-size: 1.2rem; margin: 34px 0 10px; }
+  p { margin: 0 0 12px; max-width: 70ch; }
+
+  .stage { position: relative; background: var(--surface); border: 1px solid var(--line);
+           border-radius: 12px; overflow: hidden; }
+  #view { display: block; width: 100%; height: min(62vh, 520px); touch-action: none; cursor: grab; }
+  #view:active { cursor: grabbing; }
+  .hud { position: absolute; left: 12px; top: 12px; font-family: var(--font-mono);
+         font-size: 0.74rem; color: var(--ink-soft); background: color-mix(in srgb, var(--surface) 82%, transparent);
+         border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; pointer-events: none; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-top: 1px solid var(--line);
+              background: var(--surface-2); }
+  .chip { font: inherit; font-size: 0.84rem; border: 1px solid var(--line); background: var(--surface);
+          color: var(--ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+  .chip[aria-pressed="false"] { opacity: 0.45; }
+  .chip:hover { border-color: var(--copper); }
+  .spacer { flex: 1 1 12px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 0.89rem; margin-top: 10px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 600; }
+  td.n { font-family: var(--font-mono); white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  .note { background: var(--surface-2); border-left: 3px solid var(--copper); border-radius: 0 8px 8px 0;
+          padding: 12px 14px; margin: 16px 0; }
+  .note.warn { border-left-color: var(--warn); }
+  .note p:last-child { margin-bottom: 0; }
+  code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.84rem; color: var(--ink-soft); margin-top: 10px; }
+  .legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; vertical-align: -1px; margin-right: 5px; }
+  :focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <p class="meta">JamAmp v1 · บอร์ดใหม่ 150 × 70 มม. · 9 ตุลาคม 2026</p>
+  <h1>โมเดลสามมิติ JamAmp</h1>
+  <p class="sub">บอร์ดไข่ปลาใหม่พร้อมอุปกรณ์ทุกตัววาดตามขนาดจริง ลากเพื่อหมุน หมุนล้อเพื่อซูม บนมือถือใช้นิ้วเดียวหมุนและสองนิ้วซูม กดปุ่มด้านล่างเพื่อแสดงหรือซ่อนกล่อง ลำโพง แบตเตอรี่ และสาย</p>
+
+  <div class="stage">
+    <canvas id="view"></canvas>
+    <div class="hud" id="hud">บอร์ด 150 × 70 × 1.6 มม.</div>
+    <div class="controls">
+      <button class="chip" type="button" data-t="case" aria-pressed="true">กล่อง 200 × 80 × 85</button>
+      <button class="chip" type="button" data-t="spk" aria-pressed="true">ลำโพง</button>
+      <button class="chip" type="button" data-t="batt" aria-pressed="true">แบตเตอรี่</button>
+      <button class="chip" type="button" data-t="wire" aria-pressed="true">สาย</button>
+      <button class="chip" type="button" data-t="label" aria-pressed="true">ป้ายชื่อ</button>
+      <span class="spacer"></span>
+      <button class="chip" type="button" data-v="iso" aria-pressed="true">มุมเฉียง</button>
+      <button class="chip" type="button" data-v="top" aria-pressed="false">มองจากบน</button>
+      <button class="chip" type="button" data-v="front" aria-pressed="false">มองจากหน้า</button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#2f6fb5"></i>ESP32 DevKit</span>
+    <span><i style="background:#cf8a2f"></i>แอมป์ MAX98357A</span>
+    <span><i style="background:#c0392b"></i>ภาคจ่ายไฟ</span>
+    <span><i style="background:#3f9e6a"></i>เทอร์มินัลและหมุดต่อ</span>
+    <span><i style="background:#8e6fc0"></i>ตัวเก็บประจุ</span>
+  </div>
+
+  <h2>ใส่กล่องเดิมได้ไหม</h2>
+  <p>กล่องที่ปริ้นไว้แล้ววัดจากไฟล์ STL ได้ 200 × 80 × 85 มม. (ขนาดภายนอก) ถ้าผนังหนา 3 มม. ช่องว่างภายในจะเหลือประมาณ 194 × 74 × 79 มม.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>แกน</th><th>ช่องว่างภายใน (ประมาณ)</th><th>บอร์ดใหม่</th><th>เหลือข้างละ</th><th>สรุป</th></tr></thead>
+      <tbody>
+        <tr><td>ความยาว</td><td class="n">194 มม.</td><td class="n">150 มม.</td><td class="n">22 มม.</td><td>พอสบาย ใส่แบตด้านข้างได้</td></tr>
+        <tr><td>ความลึก</td><td class="n">74 มม.</td><td class="n">70 มม.</td><td class="n">2 มม.</td><td style="color:var(--warn)">คับมาก ควรลดบอร์ดเหลือ 64–66 มม.</td></tr>
+        <tr><td>ความสูง</td><td class="n">79 มม.</td><td class="n">สูงสุด 22 มม. (C3)</td><td class="n">57 มม.</td><td>เหลือที่ให้ลำโพงและแบต</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note warn">
+    <p><b>ตัวเลขความหนาผนังยังเป็นการเดา</b> ผมวัดได้แค่ขนาดภายนอกจากไฟล์ STL ยังไม่ได้เปิดไฟล์ STEP วัดช่องว่างภายในจริง ก่อนตัดบอร์ดให้เปิด <code>03_3D_Enclosure\STEP_for_CAD\JAMAMP_v2\01_Body_TFT_front-down.step</code> ใน CAD แล้ววัดความกว้างภายในจริง ถ้าได้น้อยกว่า 74 มม. ให้ลดความลึกบอร์ดลงตามนั้น</p>
+  </div>
+
+  <h2>ขนาดที่ใช้วาดโมเดล</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>ชิ้น</th><th>ขนาดที่ใช้ (มม.)</th><th>ที่มา</th></tr></thead>
+      <tbody>
+        <tr><td>บอร์ดไข่ปลา</td><td class="n">150 × 70 × 1.6</td><td>ขนาดที่คุณเลือก</td></tr>
+        <tr><td>ESP32 DevKit V1</td><td class="n">52 × 28 × 13</td><td>ขนาดทั่วไปของรุ่น 30 ขา ให้วัดของจริงยืนยัน</td></tr>
+        <tr><td>MAX98357A</td><td class="n">18 × 20 × 5</td><td>โมดูลที่มีเทอร์มินัลสกรูในตัว</td></tr>
+        <tr><td>โมดูลลดแรงดัน</td><td class="n">22 × 17 × 10</td><td>ขนาดโมดูล MP1584EN</td></tr>
+        <tr><td>C3 1000 µF</td><td class="n">เส้นผ่าศูนย์กลาง 10 สูง 20</td><td>ตัวเก็บประจุ 10 V ทั่วไป</td></tr>
+        <tr><td>แพ็กแบต 2 ก้อนอนุกรม</td><td class="n">75 × 40 × 20</td><td>ประมาณจากรูปที่ส่งมา ให้วัดของจริง</td></tr>
+        <tr><td>ลำโพง</td><td class="n">60 × 60 × 25</td><td>ประมาณจากช่องตะแกรง 169.6 × 65.6</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>ต่างจากบอร์ดเดิมอย่างไร</h2>
+  <p>จากรูปบอร์ดเดิม อุปกรณ์ถูกบีบจนชิดกันและสายไฟเลี้ยงกับสายสัญญาณพาดข้ามกัน บอร์ดใหม่แก้สามเรื่อง</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>เรื่อง</th><th>บอร์ดเดิม</th><th>บอร์ดใหม่</th></tr></thead>
+      <tbody>
+        <tr><td>ระยะโมดูลจ่ายไฟถึงสายเสียง</td><td>ติดกัน</td><td class="n">45 มม.</td></tr>
+        <tr><td>ตัวเก็บประจุพักกระแส</td><td>ไม่มีตัวใหญ่ใกล้แอมป์</td><td class="n">1000 µF อยู่ระหว่างแอมป์สองตัว</td></tr>
+        <tr><td>เสาอากาศ ESP32</td><td>อยู่กลางบอร์ด มีสายพาด</td><td>ยื่นออกนอกบอร์ด มีโซนห้ามเดินสาย</td></tr>
+        <tr><td>แบตเตอรี่</td><td>วางนอกบอร์ด</td><td>มีขั้วต่อและฟิวส์บนบอร์ด</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <p><b>สามอย่างที่ผมยังไม่รู้จากรูป</b> ถ้าบอกมาได้ ผมจะปรับโมเดลและแบบให้ตรงของจริง</p>
+    <p>1. แพ็กแบตสีน้ำเงินเป็นกี่โวลต์ 3.7 หรือ 7.4 และขนาดกี่มิลลิเมตร</p>
+    <p>2. โมดูลสีดำที่มีช่อง USB คือ TP4056 (ชาร์จก้อนเดียว) หรือโมดูลอื่น</p>
+    <p>3. โมดูลสีน้ำเงินมุมซ้ายบนคือโมดูลลดแรงดันหรือเพิ่มแรงดัน รุ่นอะไร</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById('view');
+  var hud = document.getElementById('hud');
+  if (!window.THREE) { hud.textContent = 'โหลดไลบรารีสามมิติไม่สำเร็จ'; return; }
+
+  var dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(dark ? 0x151c25 : 0xeef1f5);
+
+  var camera = new THREE.PerspectiveCamera(42, 2, 1, 2000);
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  var key = new THREE.DirectionalLight(0xffffff, 0.75);
+  key.position.set(120, 220, 160);
+  scene.add(key);
+  var fill = new THREE.DirectionalLight(0xffffff, 0.3);
+  fill.position.set(-160, 120, -140);
+  scene.add(fill);
+
+  var groups = { board: new THREE.Group(), label: new THREE.Group(), wire: new THREE.Group(),
+                 case: new THREE.Group(), spk: new THREE.Group(), batt: new THREE.Group() };
+  Object.keys(groups).forEach(function (k) { scene.add(groups[k]); });
+
+  /* พิกัดบนบอร์ดเป็นมิลลิเมตร มุมซ้ายบนของผังสองมิติคือ (0,0)
+     แปลงเป็นสามมิติ: X = x - 75, Z = y - 35, Y = ความสูงเหนือแผ่น */
+  var TH = 1.6;
+  function px(x) { return x - 75; }
+  function pz(y) { return y - 35; }
+
+  function box(x, y, w, d, h, color, name) {
+    var m = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshLambertMaterial({ color: color }));
+    m.position.set(px(x + w / 2), TH / 2 + h / 2, pz(y + d / 2));
+    m.userData.name = name;
+    groups.board.add(m);
+    return m;
+  }
+  function cyl(x, y, r, h, color) {
+    var m = new THREE.Mesh(
+      new THREE.CylinderGeometry(r, r, h, 20),
+      new THREE.MeshLambertMaterial({ color: color }));
+    m.position.set(px(x), TH / 2 + h / 2, pz(y));
+    groups.board.add(m);
+    return m;
+  }
+  function label(text, x, y, h) {
+    var c = document.createElement('canvas');
+    var ctx = c.getContext('2d');
+    var font = '600 30px "IBM Plex Sans Thai", sans-serif';
+    ctx.font = font;
+    var w = Math.ceil(ctx.measureText(text).width) + 24;
+    c.width = w; c.height = 44;
+    ctx = c.getContext('2d');
+    ctx.font = font;
+    ctx.fillStyle = dark ? 'rgba(26,33,43,0.9)' : 'rgba(255,255,255,0.92)';
+    ctx.fillRect(0, 0, w, 44);
+    ctx.strokeStyle = dark ? '#4a5a6d' : '#b9c4d1';
+    ctx.strokeRect(0.5, 0.5, w - 1, 43);
+    ctx.fillStyle = dark ? '#e7edf4' : '#1b2430';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 12, 23);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+    sp.scale.set(w / 44 * 9, 9, 1);
+    sp.position.set(px(x), TH / 2 + h + 7, pz(y));
+    groups.label.add(sp);
+  }
+
+  /* --- แผ่นบอร์ดและรู --- */
+  var board = new THREE.Mesh(
+    new THREE.BoxGeometry(150, TH, 70),
+    new THREE.MeshLambertMaterial({ color: 0x1d6b4f }));
+  groups.board.add(board);
+
+  var holeGeo = new THREE.CylinderGeometry(0.55, 0.55, TH + 0.4, 6);
+  var holeMat = new THREE.MeshLambertMaterial({ color: 0x0c3b2a });
+  var cols = 59, rows = 27, pitch = 2.54;
+  var holes = new THREE.InstancedMesh(holeGeo, holeMat, cols * rows);
+  var dummy = new THREE.Object3D(), i = 0;
+  for (var c = 0; c < cols; c++) {
+    for (var r = 0; r < rows; r++) {
+      dummy.position.set(px(3 + c * pitch), TH / 2, pz(3 + r * pitch));
+      dummy.updateMatrix();
+      holes.setMatrixAt(i++, dummy.matrix);
+    }
+  }
+  groups.board.add(holes);
+
+  /* --- อุปกรณ์บนบอร์ด ตามผังสองมิติ --- */
+  var C = { mcu: 0x2f6fb5, amp: 0xcf8a2f, pwr: 0xc0392b, conn: 0x3f9e6a, cap: 0x8e6fc0, misc: 0x5b6878 };
+  box(10, 6, 52, 28, 13, C.mcu, 'ESP32 DevKit');          label('ESP32 DevKit', 36, 20, 13);
+  box(62, 14, 8, 10, 9, 0x3b4654, 'USB');                  /* ช่อง USB ยื่นออกด้านขวา */
+  box(72, 6, 18, 20, 5, C.amp, 'แอมป์ซ้าย');               label('แอมป์ซ้าย', 81, 16, 5);
+  box(72, 30, 18, 20, 5, C.amp, 'แอมป์ขวา');               label('แอมป์ขวา', 81, 40, 5);
+  cyl(99, 28, 5, 20, C.cap);                               label('C3 1000µF', 99, 28, 20);
+  cyl(94.5, 12, 3.2, 11, C.cap);
+  cyl(94.5, 44, 3.2, 11, C.cap);
+  box(132, 6, 14, 14, 10, C.conn, 'ลำโพงซ้าย');            label('ขั้วลำโพง ซ้าย', 139, 13, 10);
+  box(132, 30, 14, 14, 10, C.conn, 'ลำโพงขวา');            label('ขั้วลำโพง ขวา', 139, 37, 10);
+  box(60, 54, 22, 14, 10, C.pwr, 'โมดูลลดแรงดัน');          label('โมดูลลดแรงดัน 5 V', 71, 61, 10);
+  cyl(86, 58, 3.2, 11, C.cap);
+  box(100, 56, 16, 8, 8, C.pwr, 'D1 + JP1');               label('D1 + JP1', 108, 60, 8);
+  box(8, 54, 14, 14, 10, C.conn, 'ขั้วแบต');                label('ขั้วแบต', 15, 61, 10);
+  box(26, 58, 14, 6, 5, C.misc, 'ฟิวส์');
+  box(44, 56, 10, 8, 9, C.conn, 'หมุดสวิตช์');
+  box(26, 44, 23, 6, 9, C.conn, 'หมุดจอ');                 label('หมุดต่อจอ', 37, 47, 9);
+  box(52, 44, 18, 6, 9, C.conn, 'หมุดปุ่ม');                label('หมุดต่อปุ่ม', 61, 47, 9);
+
+  /* --- สายหลัก สีเดียวกับผังสองมิติ --- */
+  function wire(points, color, h) {
+    var pts = points.map(function (p) { return new THREE.Vector3(px(p[0]), TH / 2 + h, pz(p[1])); });
+    var g = new THREE.BufferGeometry().setFromPoints(pts);
+    groups.wire.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: color, linewidth: 2 })));
+  }
+  var RED = 0xd23a2f, BLK = 0x2b3440, BLU = 0x1f72c0, BRN = 0x9c5f22, GRN = 0x2a8449, VIO = 0x7a4cb8;
+  wire([[75, 48], [148, 48]], RED, 7);                       /* ราง 5 V */
+  wire([[6, 51.5], [148, 51.5]], BLK, 5);                    /* รางกราวนด์ */
+  wire([[22, 61], [26, 61], [40, 61], [44, 60]], RED, 9);
+  wire([[54, 60], [57, 60], [57, 69], [62, 69], [62, 54]], RED, 9);
+  wire([[75, 54], [75, 48]], RED, 7);
+  wire([[82, 54], [82, 51.5]], BLK, 5);
+  wire([[99, 38], [99, 48]], RED, 8);
+  wire([[96, 38], [96, 51.5]], BLK, 6);
+  wire([[108, 56], [108, 46], [68, 46], [68, 34]], RED, 10); /* ไป VIN ของ DevKit */
+  wire([[60.6, 34], [60.6, 51.5]], BLK, 6);
+  wire([[68, 48], [68, 22], [72, 22]], RED, 9);              /* 5 V เข้าแอมป์ซ้าย */
+  wire([[66, 51.5], [66, 24], [72, 24]], BLK, 6);
+  wire([[70, 48], [70, 40], [72, 40]], RED, 9);
+  wire([[64, 51.5], [64, 42], [72, 42]], BLK, 6);
+  wire([[60.6, 6], [60.6, 2], [69, 2], [69, 10], [72, 10]], BLU, 11);
+  wire([[69, 10], [69, 34], [72, 34]], BLU, 11);
+  wire([[58, 6], [58, 1], [67, 1], [67, 12], [72, 12]], BLU, 12);
+  wire([[67, 12], [67, 36], [72, 36]], BLU, 12);
+  wire([[55.5, 6], [55.5, 0], [65, 0], [65, 14], [72, 14]], BLU, 13);
+  wire([[65, 14], [65, 38], [72, 38]], BLU, 13);
+  wire([[90, 12], [110, 12], [110, 10], [132, 10]], BRN, 8);
+  wire([[90, 14], [113, 14], [113, 16], [132, 16]], BRN, 8);
+  wire([[90, 36], [110, 36], [110, 34], [132, 34]], BRN, 8);
+  wire([[90, 38], [113, 38], [113, 40], [132, 40]], BRN, 8);
+  wire([[40, 34], [40, 43], [56, 43], [56, 44]], GRN, 9);
+  wire([[43, 34], [43, 41], [60, 41], [60, 44]], GRN, 9);
+  wire([[46, 34], [46, 39], [64, 39], [64, 44]], GRN, 9);
+  wire([[30, 34], [30, 40], [34, 40], [34, 44]], VIO, 9);
+  wire([[33, 34], [33, 42], [40, 42], [40, 44]], VIO, 9);
+
+  /* --- กล่อง ลำโพง แบต --- */
+  var caseBox = new THREE.Mesh(
+    new THREE.BoxGeometry(200, 85, 80),
+    new THREE.MeshLambertMaterial({ color: 0x8a94a3, transparent: true, opacity: 0.12 }));
+  caseBox.position.set(0, 85 / 2 - 6, 0);
+  groups.case.add(caseBox);
+  var edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(200, 85, 80)),
+    new THREE.LineBasicMaterial({ color: dark ? 0x7f8b9a : 0x516070 }));
+  edges.position.copy(caseBox.position);
+  groups.case.add(edges);
+
+  function slab(w, h, d, x, y, z, color, grp) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshLambertMaterial({ color: color }));
+    m.position.set(x, y, z);
+    grp.add(m);
+    return m;
+  }
+  slab(60, 60, 25, -33, 26, -26, 0x3a4350, groups.spk);
+  slab(60, 60, 25, 33, 26, -26, 0x3a4350, groups.spk);
+  slab(75, 20, 40, -52, 12, 22, 0x2a63b8, groups.batt);
+
+  /* --- กล้องแบบหมุนเอง ไม่ต้องใช้ไลบรารีเสริม --- */
+  var target = new THREE.Vector3(0, 10, 0);
+  var sph = { r: 330, theta: -0.9, phi: 0.95 };
+  function place() {
+    camera.position.set(
+      target.x + sph.r * Math.sin(sph.phi) * Math.sin(sph.theta),
+      target.y + sph.r * Math.cos(sph.phi),
+      target.z + sph.r * Math.sin(sph.phi) * Math.cos(sph.theta));
+    camera.lookAt(target);
+  }
+  var drag = null;
+  canvas.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    sph.theta -= (e.clientX - drag.x) * 0.008;
+    sph.phi = Math.max(0.12, Math.min(1.5, sph.phi - (e.clientY - drag.y) * 0.006));
+    drag = { x: e.clientX, y: e.clientY };
+    place();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    canvas.addEventListener(ev, function () { drag = null; });
+  });
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    sph.r = Math.max(130, Math.min(700, sph.r + e.deltaY * 0.4));
+    place();
+  }, { passive: false });
+  var pinch = null;
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length !== 2) return;
+    var dx = e.touches[0].clientX - e.touches[1].clientX;
+    var dy = e.touches[0].clientY - e.touches[1].clientY;
+    var d = Math.hypot(dx, dy);
+    if (pinch) { sph.r = Math.max(130, Math.min(700, sph.r - (d - pinch) * 1.2)); place(); }
+    pinch = d;
+  }, { passive: true });
+  canvas.addEventListener('touchend', function () { pinch = null; });
+
+  function resize() {
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize);
+
+  document.querySelectorAll('[data-t]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') === 'true';
+      b.setAttribute('aria-pressed', on ? 'false' : 'true');
+      groups[b.dataset.t].visible = !on;
+    });
+  });
+  var views = { iso: [-0.9, 0.95, 330], top: [0, 0.14, 300], front: [0, 1.45, 320] };
+  document.querySelectorAll('[data-v]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-v]').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      var v = views[b.dataset.v];
+      sph.theta = v[0]; sph.phi = v[1]; sph.r = v[2];
+      place();
+    });
+  });
+
+  place();
+  resize();
+  (function loop() {
+    requestAnimationFrame(loop);
+    renderer.render(scene, camera);
+  })();
+})();
+</script>

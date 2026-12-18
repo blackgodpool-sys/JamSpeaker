@@ -1,0 +1,29 @@
+﻿> KAR TEST
+SEPTEST fft_vs_dft -144.3 dB  ok
+
+SEPTEST round_trip left +0.00 dB  right +0.00 dB (want 0.00)  ok
+
+SEPTEST CUT     100 Hz  centre   -0.03 dB ok   side   -0.01 dB ok   L-R centre +0.00 dB side +0.00 dB ok
+
+SEPTEST CUT     500 Hz  centre  -69.71 dB ok   side   +0.00 dB ok   L-R centre +0.00 dB side +0.00 dB ok
+
+SEPTEST CUT    1000 Hz  centre  -72.39 dB ok   side   +0.00 dB ok   L-R centre -0.00 dB side +0.00 dB ok
+
+SEPTEST CUT    3000 Hz  centre  -90.67 dB ok   side   -0.00 dB ok   L-R centre +0.00 dB side +0.00 dB ok
+
+SEPTEST CUT   12000 Hz  centre   -0.00 dB ok   side   -0.00 dB ok   L-R centre +0.00 dB side +0.00 dB ok
+
+SEPTEST VOICE   100 Hz  centre  -38.36 dB ok   side -233.07 dB ok   L-R centre +0.00 dB side +0.00 dB ok
+
+SEPTEST VOICE   500 Hz  centre   +0.00 dB ok   side -233.07 dB ok   L-R centre -0.00 dB side +0.00 dB ok
+
+SEPTEST VOICE  1000 Hz  centre   +0.00 dB ok   side -233.07 dB ok   L-R centre -0.00 dB side +0.00 dB ok
+
+SEPTEST VOICE  3000 Hz  centre   -0.00 dB ok   side -233.07 dB ok   L-R centre +0.00 dB side +0.00 dB ok
+
+SEPTEST VOICE 12000 Hz  centre -233.07 dB ok   side -233.07 dB ok   L-R centre +0.00 dB side +0.00 dB ok
+
+SEP STAT active=0 frames=1260 avg_us=3876.5 max_us=5459 budget_us=11610 load_pct=33.39 delay_ms=0.0 window=1024
+
+SEPTEST RESULT PASS 32/32
+

@@ -1,0 +1,9 @@
+# One-off diagnostic build (build_diag/): Bluedroid traces for the AVRC
+# connection with the iPhone, 1 Dec 2026.  Not for normal use -- the log
+# strings cost RAM, which is why sdkconfig.defaults turns them off.
+CONFIG_BT_STACK_NO_LOG=n
+CONFIG_BT_LOG_APPL_TRACE_LEVEL_DEBUG=y
+CONFIG_BT_LOG_SDP_TRACE_LEVEL_API=y
+CONFIG_BT_LOG_AVCT_TRACE_LEVEL_API=y
+CONFIG_BT_LOG_AVRC_TRACE_LEVEL_API=y
+CONFIG_BT_LOG_BTC_TRACE_LEVEL_API=y

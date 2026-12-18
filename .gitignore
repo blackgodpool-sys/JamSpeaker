@@ -1,0 +1,41 @@
+# Whitelist: only the folders below go to GitHub. Presentations, videos,
+# meeting recordings and draft reports stay on this machine.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/docs/
+!/02_Schematics_Images/
+!/03_3D_Enclosure/
+!/04_Firmware/
+!/07_Automation_Scripts/
+!/08_Hardware_PCB/
+
+/03_3D_Enclosure/_old/
+/04_Firmware/_old/
+/04_Firmware/_snippets/
+
+# Automation: scripts, data and the web console only
+/07_Automation_Scripts/*
+!/07_Automation_Scripts/*.py
+!/07_Automation_Scripts/*.json
+!/07_Automation_Scripts/jamamp_console/
+
+# build output and editor files
+build/
+build_diag/
+.pio/
+.vscode/
+.clangd
+sdkconfig.old
+__pycache__/
+*.pyc
+.venv*/
+venv/
+node_modules/
+*.pptx
+*.docx
+*.mp4
+*.mov
+*.m4a
+*.wav

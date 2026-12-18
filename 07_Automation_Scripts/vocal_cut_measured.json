@@ -1,0 +1,72 @@
+{
+ "settings": {
+  "low_hz": 250.0,
+  "high_hz": 5000.0,
+  "power": 4,
+  "floor": 0.2,
+  "dom": 0.6,
+  "makeup_db": 3.0,
+  "mix": 1.0
+ },
+ "source": "built-in mix",
+ "makeup_db_not_in_figures": 3.0,
+ "part_change_db": {
+  "voice": -5.85,
+  "reverb": -1.31,
+  "guitar": -1.01,
+  "keys": -1.45,
+  "bass": -0.05,
+  "kick": -0.01,
+  "hats": -0.05
+ },
+ "tradeoff": [
+  {
+   "label": "หลวมสุด",
+   "voice_db": -12.1,
+   "guitar_db": -3.86,
+   "keys_db": -4.55,
+   "panned_db": -4.11,
+   "bass_db": -0.07
+  },
+  {
+   "label": "-",
+   "voice_db": -10.4,
+   "guitar_db": -2.99,
+   "keys_db": -3.44,
+   "panned_db": -3.15,
+   "bass_db": -0.07
+  },
+  {
+   "label": "-",
+   "voice_db": -7.37,
+   "guitar_db": -1.54,
+   "keys_db": -1.99,
+   "panned_db": -1.71,
+   "bass_db": -0.06
+  },
+  {
+   "label": "ค่าที่ใช้จริง",
+   "voice_db": -5.85,
+   "guitar_db": -1.01,
+   "keys_db": -1.45,
+   "panned_db": -1.17,
+   "bass_db": -0.05
+  },
+  {
+   "label": "เข้มสุด",
+   "voice_db": -1.69,
+   "guitar_db": -0.2,
+   "keys_db": -0.27,
+   "panned_db": -0.23,
+   "bass_db": -0.02
+  },
+  {
+   "label": "ค่าเดิมก่อน 26 ต.ค.",
+   "voice_db": -12.58,
+   "guitar_db": -3.24,
+   "keys_db": -3.45,
+   "panned_db": -3.32,
+   "bass_db": -0.19
+  }
+ ]
+}

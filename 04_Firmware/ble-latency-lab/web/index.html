@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLE Latency Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>BLE Latency Lab</h1>
+  <div class="conn">
+    <span id="clockBadge" class="badge warn">clock not synced</span>
+    <span id="portBadge" class="badge warn">serial disconnected</span>
+    <label>Baud
+      <select id="baudRate" title="ESP-IDF projects default to 115200; the PlatformIO probe uses 921600">
+        <option value="115200" selected>115200 — ESP-IDF</option>
+        <option value="921600">921600 — PlatformIO probe</option>
+        <option value="460800">460800</option>
+      </select>
+    </label>
+    <button id="btnConnect">Connect probe</button>
+    <button id="btnDisconnect" disabled title="Releases the COM port so idf.py flash can use it">Disconnect</button>
+    <button id="btnSync" disabled>Sync clock</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="ble">1 &middot; BLE input lag</button>
+  <button class="tab" data-tab="audio">2 &middot; Audio latency</button>
+  <button class="tab" data-tab="log">3 &middot; Serial monitor</button>
+</nav>
+
+<!-- ============================================================ BLE TAB -->
+<section id="tab-ble" class="panel active">
+
+  <div class="controls">
+    <label>Shots <input id="bleCount" type="number" value="60" min="5" max="1000"></label>
+    <label>Gap ms <input id="bleGap" type="number" value="250" min="5" max="5000"></label>
+    <label>Hold ms <input id="bleHold" type="number" value="20" min="1" max="200"></label>
+    <label class="chk" title="Fixed interval is for loss-vs-rate. Leave off for the latency distribution.">
+      <input id="bleFixed" type="checkbox"> fixed interval</label>
+    <span class="preset">rate:
+      <button class="rate" data-gap="1000" data-count="120" data-hold="20">1 s</button>
+      <button class="rate" data-gap="50" data-count="200" data-hold="15">50 ms</button>
+      <button class="rate" data-gap="10" data-count="200" data-hold="4">10 ms</button>
+    </span>
+    <button id="bleRun" class="primary" disabled>Run auto-fire test</button>
+    <button id="bleManual" disabled>Arm for manual button</button>
+    <button id="bleStop" disabled>Stop</button>
+    <button id="bleClear">Clear</button>
+    <button id="bleCsv">Export CSV</button>
+  </div>
+
+  <p class="hint">
+    <strong>Shots are paired by the key the firmware says it sent</strong>, so there is
+    nothing to configure and nothing to get wrong. Auto-fire walks F13&ndash;F24 in a cycle;
+    the physical buttons send <strong>w a s d e</strong>. A gap in the cycle is a report the
+    host never received and is counted under <em>report loss</em>; anything you type yourself
+    matches no shot in flight and is counted under <em>stray</em>.
+    <br>
+    <strong>Rate presets.</strong> <em>1&nbsp;s</em> and the default 250&nbsp;ms measure the
+    latency distribution &mdash; leave <em>fixed interval</em> off so the gap is randomised.
+    <em>50&nbsp;ms</em> and <em>10&nbsp;ms</em> are loss-vs-rate stress tests: tick
+    <em>fixed interval</em> for those, and read <em>report loss</em> rather than the median.
+    Keep this window focused for the whole run.
+  </p>
+
+  <p class="hint" id="bleWarn" style="display:none; border-left-color:#e8626b">
+    <strong>These numbers are not measuring one thing.</strong> The median sits far above the
+    minimum and the jitter is the same order as the median, which is the signature of a
+    link that is dropping and retrying rather than of one that is simply slow &mdash; a
+    genuinely slow link is slow on its fastest shot too. Check <em>report loss</em> above:
+    if it is high you are firing faster than the connection can carry, which is a real
+    result at 50&nbsp;ms and 10&nbsp;ms but a fault at 250&nbsp;ms.
+  </p>
+
+  <div class="statgrid" id="bleStats"></div>
+
+  <div class="charts">
+    <figure><canvas id="bleHist" width="620" height="220"></canvas><figcaption>Distribution (ms)</figcaption></figure>
+    <figure><canvas id="bleSeries" width="620" height="220"></canvas><figcaption>Per-shot latency over time</figcaption></figure>
+  </div>
+
+  <div class="breakdown">
+    <h3>Where the time goes</h3>
+    <table id="bleBreakdown">
+      <tr><th>Segment</th><th>Median</th><th>What it is</th></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ========================================================== AUDIO TAB -->
+<section id="tab-audio" class="panel">
+
+  <div class="controls">
+    <label>Detector
+      <select id="audMode">
+        <option value="a2dp" selected>ESP32 A2DP sink (bt_speaker)</option>
+        <option value="pc">PC microphone</option>
+        <option value="esp">ESP32 analog mic</option>
+      </select>
+    </label>
+    <label>Shots <input id="audCount" type="number" value="20" min="3" max="200"></label>
+    <label>Gap ms <input id="audGap" type="number" value="900" min="500" max="5000"></label>
+    <label>Burst ms <input id="audBurst" type="number" value="25" min="5" max="200"></label>
+    <label>Threshold <input id="audThresh" type="number" value="6000" min="200" max="32000"></label>
+    <button id="audInit" class="primary">Enable audio</button>
+    <button id="audRunRef" disabled>Measure reference output</button>
+    <button id="audRunBt" disabled>Measure Bluetooth speaker</button>
+    <button id="audClear">Clear</button>
+    <button id="audCsv">Export CSV</button>
+  </div>
+
+  <div class="hint" id="hintA2dp">
+    <strong>ESP32 A2DP sink mode.</strong> No microphone involved — the speaker
+    timestamps the transient itself, at the sample.
+    <ol>
+      <li>Pair Windows with <em>ESP32 Speaker LEx</em> and make it the output device.</li>
+      <li>Turn the volume up: the click has to survive SBC encoding and still clear the threshold.</li>
+      <li>Click <em>Measure Bluetooth speaker</em>. <em>Reference output</em> is not needed here —
+          there is no microphone delay to cancel.</li>
+    </ol>
+    Latency to the DAC is reported as <code>AOUT + DMA depth</code>, and the
+    ringbuffer and DMA shares are broken out separately so you can see which
+    buffer to shrink.
+  </div>
+
+  <div class="hint" id="hintMic" style="display:none">
+    <strong>Microphone mode.</strong> The mic's own input delay is an unknown
+    constant, so it has to be cancelled by differencing two runs.
+    <ol>
+      <li>Put the mic within ~10&nbsp;cm of the speaker (34&nbsp;cm of air = 1&nbsp;ms).</li>
+      <li>Set Windows output to the <em>wired / built-in</em> speaker, click <em>Measure reference output</em>.</li>
+      <li>Switch Windows output to the <em>Bluetooth speaker</em>, click <em>Measure Bluetooth speaker</em>.</li>
+      <li>The difference is the Bluetooth path cost.</li>
+    </ol>
+  </div>
+
+  <div class="statgrid" id="audStats"></div>
+
+  <div class="charts">
+    <figure><canvas id="audHist" width="620" height="220"></canvas><figcaption>Distribution (ms)</figcaption></figure>
+    <figure><canvas id="audLevel" width="620" height="220"></canvas><figcaption id="audLevelCap">Live ringbuffer occupancy</figcaption></figure>
+  </div>
+
+  <div class="breakdown">
+    <h3>Context reported by the browser</h3>
+    <table id="audCtx"><tr><th>Field</th><th>Value</th></tr></table>
+  </div>
+</section>
+
+<!-- ============================================================ LOG TAB -->
+<section id="tab-log" class="panel">
+  <div class="controls">
+    <input id="logSend" type="text" placeholder="raw command, e.g. INFO  /  FIRE 20 300  /  THRESH 250" size="52">
+    <button id="logSendBtn" disabled>Send</button>
+    <button id="logClear">Clear</button>
+    <label class="chk"><input id="logAuto" type="checkbox" checked> autoscroll</label>
+  </div>
+  <pre id="logView"></pre>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

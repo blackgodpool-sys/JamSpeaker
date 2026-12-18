@@ -1,0 +1,99 @@
+   0.0 ets Jul 29 2019 12:21:46
+   0.0 
+   0.0 rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+   0.0 configsip: 0, SPIWP:0xee
+   0.0 clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+   0.0 mode:DIO, clock div:2
+   0.0 load:0x3fff0040,len:6272
+   0.0 load:0x40078000,len:15848
+   0.0 load:0x40080400,len:3920
+   0.0 entry 0x40080644
+   0.0 I (27) boot: ESP-IDF v6.0.1 2nd stage bootloader
+   0.0 I (27) boot: compile time Sep 15 2026 03:31:56
+   0.0 I (28) boot: Multicore bootloader
+   0.0 I (29) boot: chip revision: v3.1
+   0.0 I (32) boot.esp32: SPI Speed      : 40MHz
+   0.1 I (35) boot.esp32: SPI Mode       : DIO
+   0.1 I (39) boot.esp32: SPI Flash Size : 4MB
+   0.1 I (42) boot: Enabling RNG early entropy source...
+   0.1 I (47) boot: Partition Table:
+   0.1 I (49) boot: ## Label            Usage          Type ST Offset   Length
+   0.1 I (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+   0.1 I (62) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+   0.1 I (69) boot:  2 factory          factory app      00 00 00010000 00177000
+   0.1 I (75) boot: End of partition table
+   0.1 I (79) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=16d60h ( 93536) map
+   0.1 I (120) esp_image: segment 1: paddr=00026d88 vaddr=3ffbdb60 size=05450h ( 21584) load
+   0.1 I (128) esp_image: segment 2: paddr=0002c1e0 vaddr=40080000 size=03e38h ( 15928) load
+   0.1 I (135) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=93708h (603912) map
+   0.4 I (350) esp_image: segment 4: paddr=000c3730 vaddr=40083e38 size=13ae0h ( 80608) load
+   0.4 I (383) esp_image: segment 5: paddr=000d7218 vaddr=50000000 size=00028h (    40) load
+   0.4 I (396) boot: Loaded app from partition at offset 0x10000
+   0.4 I (396) boot: Disabling RNG early entropy source...
+   0.4 I (406) cpu_start: Multicore app
+   0.4 I (414) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+   0.4 I (415) cpu_start: Pro cpu start user code
+   0.4 I (415) cpu_start: cpu freq: 160000000 Hz
+   0.4 I (417) app_init: Application information:
+   0.4 I (420) app_init: Project name:     bt_combo
+   0.4 I (424) app_init: App version:      1
+   0.4 I (428) app_init: Compile time:     Sep 15 2026 03:29:32
+   0.5 I (433) app_init: ELF file SHA256:  aa9cd4160...
+   0.5 I (437) app_init: ESP-IDF:          v6.0.1
+   0.5 I (441) efuse_init: Min chip rev:     v0.0
+   0.5 I (445) efuse_init: Max chip rev:     v3.99 
+   0.5 I (449) efuse_init: Chip rev:         v3.1
+   0.5 I (453) heap_init: Initializing. RAM available for dynamic allocation:
+   0.5 I (459) heap_init: At 3FFAFF10 len 000000F0 (0 KiB): DRAM
+   0.5 I (464) heap_init: At 3FFB6388 len 00001C78 (7 KiB): DRAM
+   0.5 I (469) heap_init: At 3FFB9A20 len 00004108 (16 KiB): DRAM
+   0.5 I (474) heap_init: At 3FFD7110 len 00008EF0 (35 KiB): DRAM
+   0.5 I (480) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+   0.5 I (485) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+   0.5 I (490) heap_init: At 40097918 len 000086E8 (33 KiB): IRAM
+   0.5 I (497) spi_flash: detected chip: generic
+   0.5 I (499) spi_flash: flash io: dio
+   0.5 I (504) coexist: coex firmware version: b00e8cb
+   0.5 I (508) main_task: Started on CPU0
+   0.5 I (511) main_task: Calling app_main()
+   0.5 I (531) bt_combo: บูตจากการเปิดไฟใหม่
+   0.5 W (532) bt_combo: นับ brownout สะสมได้ 2 ครั้ง
+   0.6 I (574) sep: แยกเสียงตามความถี่พร้อม: หน้าต่าง 1024 จุด หน่วง 23.2 ms
+   0.6 EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT kar=OFF method=HQ mix=100 band=200-6000 sharp=2 floor=0 gain=+3 delay_ms=0.0 peak_db=0.00 rate=44100 saved=1
+   0.6 I (591) bt_speaker: I2S พร้อม: BCLK=26 LRC=27 DIN=25 @ 44100 Hz
+   0.6 I (597) BTDM_INIT: BT controller compile version [a5d37fe]
+   0.6 I (601) BTDM_INIT: Using main XTAL as clock source
+   0.6 I (607) BTDM_INIT: Bluetooth MAC: b0:cb:d8:0f:58:1e
+   0.6 I (613) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+   1.3 I (1324) bt_speaker: A2DP profile init
+   1.3 I (1328) bt_speaker: A2DP sink พร้อม
+   1.4 I (1342) HID_LE_PRF: esp_hidd_prf_cb_hdl(), start added the hid service to the stack database. incl_handle = 40
+   1.4 I (1353) HID_LE_PRF: hid svc handle = 2d
+   1.4 I (1361) ble_hid: BLE HID พร้อม - ค้นหาชื่อ "ESP32 Combo HID"
+   1.4 I (1361) ble_hid: ปุ่ม: W=เสียงขึ้น  S=เสียงลง  A=เพลงก่อนหน้า  D=เพลงถัดไป  E=เล่น/หยุด  กด E ค้าง=เมนู EQ
+   1.4 I (1379) lat: probe ready: rb 186 ms max, dma 43.5 ms, tick 1 ms
+   1.4 I (1384) bt_combo: free heap after bring-up: 85364 bytes (largest block 51200)
+   1.4 I (1391) main_task: Returned from app_main()
+   1.7 I (1713) HID_LE_PRF: HID connection establish, conn_id = 0
+   1.7 I (1713) ble_hid: BLE HID connected
+   1.7 I (1719) ble_hid: BLE secure connection established
+   2.4 INFO itvl_units=12 itvl_ms=15.00 conn_latency=4 timeout_ms=1000
+   6.1 INFO conn=1 itvl_units=12 itvl_ms=15.00 hold=20 tick_ms=1 poll_ms=5 debounce_ms=20
+   6.1 INFO rate=44100 rb_cap=32768 rb_ms_max=185.76 dma_frames=1920 dma_ms=43.54 thresh=6000 lat=0 buf=0 volume=96
+   6.1 INFO underruns=0 overruns=0
+   6.1 EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT kar=OFF method=HQ mix=100 band=200-6000 sharp=2 floor=0 gain=+3 delay_ms=0.0 peak_db=0.00 rate=44100 saved=1
+   6.1 EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT kar=CUT method=HQ mix=100 band=200-6000 sharp=2 floor=0 gain=+3 delay_ms=11.6 peak_db=0.00 rate=44100 saved=0
+   6.2 SEPTEST fft_vs_dft -143.1 dB  ok
+   6.7 SEPTEST round_trip +0.00 dB (want 0.00)  ok
+   7.5 SEPTEST CUT     100 Hz  centre   -0.03 dB ok   side   -0.01 dB ok
+   8.4 SEPTEST CUT     500 Hz  centre  -69.71 dB ok   side   +0.00 dB ok
+   9.2 SEPTEST CUT    1000 Hz  centre  -72.39 dB ok   side   +0.00 dB ok
+  10.1 SEPTEST CUT    3000 Hz  centre  -90.67 dB ok   side   -0.00 dB ok
+  10.9 SEPTEST CUT   12000 Hz  centre   -0.00 dB ok   side   -0.00 dB ok
+  11.8 SEPTEST VOICE   100 Hz  centre  -38.36 dB ok   side -233.07 dB ok
+  12.6 SEPTEST VOICE   500 Hz  centre   +0.00 dB ok   side -233.07 dB ok
+  13.5 SEPTEST VOICE  1000 Hz  centre   +0.00 dB ok   side -233.07 dB ok
+  14.3 SEPTEST VOICE  3000 Hz  centre   -0.00 dB ok   side -233.07 dB ok
+  15.2 SEPTEST VOICE 12000 Hz  centre -233.07 dB ok   side -233.07 dB ok
+  15.2 SEP STAT active=1 frames=630 avg_us=3784.7 max_us=5779 budget_us=11610 load_pct=32.60 delay_ms=11.6 window=1024
+  15.2 SEPTEST RESULT PASS 22/22

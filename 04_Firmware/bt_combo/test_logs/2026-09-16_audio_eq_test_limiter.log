@@ -1,0 +1,56 @@
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=96 playing=0 unsaved=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=71 playing=1 unsaved=0
+EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT peak_db=0.00 rate=44100 saved=1
+EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT peak_db=0.00 rate=44100 saved=1
+LOG counters reset
+EVT BUF 241050541 4096 23.22 43.54 0 0
+EQ STAT active=0 chunks=0 avg_us=0.0 max_us=0 budget_us=0 load_pct=0.00 limited_pct=0.00 min_gain_db=0.0 clipped=0
+LOG EQ stats reset
+I (242490) bt_speaker: มือถือตั้งระดับเสียง = 79/127 (62%)
+I (242762) bt_speaker: มือถือตั้งระดับเสียง = 87/127 (68%)
+I (242961) bt_speaker: มือถือตั้งระดับเสียง = 95/127 (74%)
+I (243721) bt_speaker: มือถือตั้งระดับเสียง = 87/127 (68%)
+EVT BUF 286115375 1024 5.80 43.54 0 0
+EQ STAT active=0 chunks=0 avg_us=0.0 max_us=0 budget_us=0 load_pct=0.00 limited_pct=0.00 min_gain_db=0.0 clipped=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=87 playing=1 unsaved=0
+EQ on=1 bass=+9 mid=+0 treble=+0 preset=BASS peak_db=9.00 rate=44100 saved=0
+LOG counters reset
+EVT BUF 286190240 4096 23.22 43.54 0 0
+EQ STAT active=1 chunks=5 avg_us=412.0 max_us=584 budget_us=5805 load_pct=7.10 limited_pct=0.00 min_gain_db=0.0 clipped=0
+LOG EQ stats reset
+EVT BUF 331223933 3072 17.41 43.54 0 0
+EQ STAT active=1 chunks=7756 avg_us=371.6 max_us=399 budget_us=5805 load_pct=6.40 limited_pct=0.00 min_gain_db=0.0 clipped=0
+UI mode=playback sel=- bass=+9 mid=+0 treble=+0 preset=BASS eq=1 peak_db=9.0 vol=87 playing=1 unsaved=1
+EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT peak_db=0.00 rate=44100 saved=0
+LOG counters reset
+EVT BUF 331291940 4096 23.22 43.54 0 0
+EQ STAT active=0 chunks=7764 avg_us=371.6 max_us=399 budget_us=5805 load_pct=6.40 limited_pct=0.00 min_gain_db=0.0 clipped=0
+LOG EQ stats reset
+EVT BUF 376342071 4096 23.22 43.54 0 0
+EQ STAT active=0 chunks=0 avg_us=0.0 max_us=0 budget_us=0 load_pct=0.00 limited_pct=0.00 min_gain_db=0.0 clipped=0
+UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=87 playing=1 unsaved=1
+EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT peak_db=0.00 rate=44100 saved=0

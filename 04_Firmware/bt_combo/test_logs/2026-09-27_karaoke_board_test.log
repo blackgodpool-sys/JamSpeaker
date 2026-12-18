@@ -1,0 +1,112 @@
+   0.0 ets Jul 29 2019 12:21:46
+   0.0 
+   0.0 rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+   0.0 configsip: 0, SPIWP:0xee
+   0.0 clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+   0.0 mode:DIO, clock div:2
+   0.0 load:0x3fff0040,len:6272
+   0.0 load:0x40078000,len:15848
+   0.0 load:0x40080400,len:3920
+   0.0 entry 0x40080644
+   0.0 I (27) boot: ESP-IDF v6.0.1 2nd stage bootloader
+   0.0 I (27) boot: compile time Sep 15 2026 03:31:56
+   0.0 I (28) boot: Multicore bootloader
+   0.0 I (29) boot: chip revision: v3.1
+   0.0 I (32) boot.esp32: SPI Speed      : 40MHz
+   0.1 I (35) boot.esp32: SPI Mode       : DIO
+   0.1 I (39) boot.esp32: SPI Flash Size : 4MB
+   0.1 I (42) boot: Enabling RNG early entropy source...
+   0.1 I (47) boot: Partition Table:
+   0.1 I (49) boot: ## Label            Usage          Type ST Offset   Length
+   0.1 I (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+   0.1 I (62) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+   0.1 I (69) boot:  2 factory          factory app      00 00 00010000 00177000
+   0.1 I (75) boot: End of partition table
+   0.1 I (79) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=16728h ( 91944) map
+   0.1 I (119) esp_image: segment 1: paddr=00026750 vaddr=3ffbdb60 size=05400h ( 21504) load
+   0.1 I (128) esp_image: segment 2: paddr=0002bb58 vaddr=40080000 size=044c0h ( 17600) load
+   0.1 I (135) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=907d0h (591824) map
+   0.4 I (346) esp_image: segment 4: paddr=000c07f8 vaddr=400844c0 size=13458h ( 78936) load
+   0.4 I (378) esp_image: segment 5: paddr=000d3c58 vaddr=50000000 size=00028h (    40) load
+   0.4 I (391) boot: Loaded app from partition at offset 0x10000
+   0.4 I (391) boot: Disabling RNG early entropy source...
+   0.4 I (401) cpu_start: Multicore app
+   0.4 I (409) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+   0.4 I (410) cpu_start: Pro cpu start user code
+   0.4 I (410) cpu_start: cpu freq: 160000000 Hz
+   0.4 I (412) app_init: Application information:
+   0.4 I (415) app_init: Project name:     bt_combo
+   0.4 I (419) app_init: App version:      1
+   0.4 I (423) app_init: Compile time:     Sep 15 2026 03:29:32
+   0.4 I (428) app_init: ELF file SHA256:  50972eaa8...
+   0.4 I (432) app_init: ESP-IDF:          v6.0.1
+   0.5 I (436) efuse_init: Min chip rev:     v0.0
+   0.5 I (440) efuse_init: Max chip rev:     v3.99 
+   0.5 I (444) efuse_init: Chip rev:         v3.1
+   0.5 I (448) heap_init: Initializing. RAM available for dynamic allocation:
+   0.5 I (454) heap_init: At 3FFAFF10 len 000000F0 (0 KiB): DRAM
+   0.5 I (459) heap_init: At 3FFB6388 len 00001C78 (7 KiB): DRAM
+   0.5 I (464) heap_init: At 3FFB9A20 len 00004108 (16 KiB): DRAM
+   0.5 I (469) heap_init: At 3FFCDC68 len 00012398 (72 KiB): DRAM
+   0.5 I (475) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+   0.5 I (480) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+   0.5 I (485) heap_init: At 40097918 len 000086E8 (33 KiB): IRAM
+   0.5 I (492) spi_flash: detected chip: generic
+   0.5 I (494) spi_flash: flash io: dio
+   0.5 I (499) coexist: coex firmware version: b00e8cb
+   0.5 I (503) main_task: Started on CPU0
+   0.5 I (505) main_task: Calling app_main()
+   0.5 I (526) bt_combo: บูตจากการเปิดไฟใหม่
+   0.5 W (527) bt_combo: นับ brownout สะสมได้ 2 ครั้ง
+   0.5 EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT kar=OFF mix=100 peak_db=0.00 rate=44100 saved=1
+   0.6 I (541) bt_speaker: I2S พร้อม: BCLK=26 LRC=27 DIN=25 @ 44100 Hz
+   0.6 I (544) BTDM_INIT: BT controller compile version [a5d37fe]
+   0.6 I (549) BTDM_INIT: Using main XTAL as clock source
+   0.6 I (554) BTDM_INIT: Bluetooth MAC: b0:cb:d8:0f:58:1e
+   0.6 I (561) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+   1.3 I (1274) bt_speaker: A2DP profile init
+   1.3 I (1279) bt_speaker: A2DP sink พร้อม
+   1.3 I (1292) HID_LE_PRF: esp_hidd_prf_cb_hdl(), start added the hid service to the stack database. incl_handle = 40
+   1.3 I (1301) HID_LE_PRF: hid svc handle = 2d
+   1.3 I (1309) ble_hid: BLE HID พร้อม - ค้นหาชื่อ "ESP32 Combo HID"
+   1.3 I (1310) ble_hid: ปุ่ม: W=เสียงขึ้น  S=เสียงลง  A=เพลงก่อนหน้า  D=เพลงถัดไป  E=เล่น/หยุด  กด E ค้าง=เมนู EQ
+   1.3 I (1327) lat: probe ready: rb 186 ms max, dma 43.5 ms, tick 1 ms
+   1.4 I (1332) bt_combo: free heap after bring-up: 125808 bytes (largest block 90112)
+   1.4 I (1339) main_task: Returned from app_main()
+   6.0 INFO conn=0 itvl_units=0 itvl_ms=0.00 hold=20 tick_ms=1 poll_ms=5 debounce_ms=20
+   6.0 INFO rate=44100 rb_cap=32768 rb_ms_max=185.76 dma_frames=1920 dma_ms=43.54 thresh=6000 lat=0 buf=0 volume=96
+   6.0 INFO underruns=0 overruns=0
+   6.0 EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT kar=OFF mix=100 peak_db=0.00 rate=44100 saved=1
+   6.0 KARTEST mode=CUT mix=100 voice_band=150-8000 Hz
+   6.1 KARTEST CUT   centre    60 Hz  got   -0.22 dB  want   -0.22 dB  ok
+   6.1 KARTEST CUT   side      60 Hz  got   +0.00 dB  want   +0.00 dB  ok
+   6.2 KARTEST CUT   centre   200 Hz  got  -12.39 dB  want  -12.39 dB  ok
+   6.2 KARTEST CUT   side     200 Hz  got   +0.00 dB  want   +0.00 dB  ok
+   6.3 KARTEST CUT   centre   500 Hz  got  -41.91 dB  want  -41.91 dB  ok
+   6.3 KARTEST CUT   side     500 Hz  got   +0.00 dB  want   +0.00 dB  ok
+   6.4 KARTEST CUT   centre  1000 Hz  got  -63.94 dB  want  -64.09 dB  ok
+   6.4 KARTEST CUT   side    1000 Hz  got   +0.00 dB  want   +0.00 dB  ok
+   6.5 KARTEST CUT   centre  3000 Hz  got  -37.73 dB  want  -37.73 dB  ok
+   6.5 KARTEST CUT   side    3000 Hz  got   +0.00 dB  want   +0.00 dB  ok
+   6.6 KARTEST CUT   centre  8000 Hz  got   -6.02 dB  want   -6.02 dB  ok
+   6.6 KARTEST CUT   side    8000 Hz  got   +0.00 dB  want   +0.00 dB  ok
+   6.7 KARTEST CUT   centre 12000 Hz  got   -0.80 dB  want   -0.80 dB  ok
+   6.7 KARTEST CUT   side   12000 Hz  got   +0.00 dB  want   +0.00 dB  ok
+   6.8 KARTEST mode=VOICE mix=100 voice_band=150-8000 Hz
+   6.8 KARTEST VOICE centre    60 Hz  got   +0.86 dB  want   +0.86 dB  ok
+   6.9 KARTEST VOICE side      60 Hz  got -120.00 dB  want -120.00 dB  ok
+   6.9 KARTEST VOICE centre   200 Hz  got   +1.46 dB  want   +1.46 dB  ok
+   7.0 KARTEST VOICE side     200 Hz  got -120.00 dB  want -120.00 dB  ok
+   7.0 KARTEST VOICE centre   500 Hz  got   -0.04 dB  want   -0.04 dB  ok
+   7.1 KARTEST VOICE side     500 Hz  got -120.00 dB  want -120.00 dB  ok
+   7.1 KARTEST VOICE centre  1000 Hz  got   -0.01 dB  want   -0.01 dB  ok
+   7.2 KARTEST VOICE side    1000 Hz  got -120.00 dB  want -120.00 dB  ok
+   7.2 KARTEST VOICE centre  3000 Hz  got   -0.06 dB  want   -0.06 dB  ok
+   7.3 KARTEST VOICE side    3000 Hz  got -120.00 dB  want -120.00 dB  ok
+   7.3 KARTEST VOICE centre  8000 Hz  got   +3.52 dB  want   +3.52 dB  ok
+   7.4 KARTEST VOICE side    8000 Hz  got -120.00 dB  want -120.00 dB  ok
+   7.4 KARTEST VOICE centre 12000 Hz  got   +3.17 dB  want   +3.17 dB  ok
+   7.5 KARTEST VOICE side   12000 Hz  got -120.00 dB  want -120.00 dB  ok
+   7.5 KARTEST cpu 588.4 us per 256 stereo frames, budget 5805 us (10.14% of real time)
+   7.5 KARTEST added_delay_frames 0 (no buffering: every sample is finished before the next one is read)
+   7.5 KARTEST RESULT PASS 28/28

@@ -1,0 +1,302 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Litejam Render</title>
+<style>html,body{margin:0;background:#888}canvas{width:100%;height:auto;display:block}#log{position:fixed;left:8px;top:8px;color:#fff;font:14px monospace}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body><div id="log">loading…</div>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const W = 2400, H = 1350;
+const log = t => (document.getElementById('log').textContent = t);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
+
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(-150, 250, 420); sun.target.position.set(100, 40, 0);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -300, right: 300, top: 300, bottom: -300, near: 10, far: 1200 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.4;
+scene.add(sun, sun.target, new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.5));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({ opacity: 0.16 }));
+ground.position.set(100, 40, -0.05); ground.receiveShadow = true; scene.add(ground);
+
+// ---------- helpers ----------
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
+const M = {
+  pcbRed: mat(0xb3261e, { roughness: 0.45 }), pcbBlack: mat(0x1b1d22, { roughness: 0.45 }),
+  pcbPurple: mat(0x5b2a86, { roughness: 0.45 }), metal: mat(0xc9ccd1, { metalness: 1, roughness: 0.3 }),
+  steel: mat(0x8d939b, { metalness: 0.9, roughness: 0.4 }), black: mat(0x15161a, { roughness: 0.55 }),
+  rubber: mat(0x1a1a1a, { roughness: 0.9 }), cone: mat(0x2b2d31, { roughness: 0.85, side: THREE.DoubleSide }),
+  brass: mat(0xc8a24a, { metalness: 1, roughness: 0.35 }), gold: mat(0xd4af37, { metalness: 1, roughness: 0.25 }),
+  blueTerm: mat(0x1f5fbf, { roughness: 0.5 }), glass: mat(0x0c0d10, { roughness: 0.3, metalness: 0, envMapIntensity: 0.15 }),
+  white: mat(0xf2f2f2, { roughness: 0.5 }),
+};
+function box(x0, x1, y0, y1, z0, z1, m) {
+  const g = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m);
+  g.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.castShadow = g.receiveShadow = true; return g;
+}
+function cylZ(x, y, z0, z1, r, m, seg = 24) { // axis along world z
+  const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, seg), m);
+  g.rotation.x = Math.PI / 2; g.position.set(x, y, (z0 + z1) / 2); g.castShadow = g.receiveShadow = true; return g;
+}
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// plane facing +y (screen / label) centred at (x,y,z), image upright for a viewer in front
+function frontPlane(x, y, z, w, h, matl) {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matl);
+  p.rotation.set(Math.PI / 2, 0, Math.PI, 'ZYX'); p.position.set(x, y, z); return p;
+}
+function topPlane(x, y, z, w, h, matl) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matl); p.position.set(x, y, z); return p; }
+function wire(pts, color, r = 0.55) {
+  const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(c, 80, r, 8), mat(color, { roughness: 0.5 }));
+  m.castShadow = true; return m;
+}
+
+// ---------- front panel (sits in the 170x66x5 recess, y 80..85) with 2.0" TFT ----------
+const PX = 12;                                   // texture px per mm
+const PANEL = { x0: 15, x1: 185, z0: 10, z1: 76 };
+const TFTG = { w: 35, h: 47, cx: 100, cz: 45 };  // 2.0" ST7789 glass (portrait)
+const TFTA = { w: 30.6, h: 40.8 };               // active area 240x320
+function makePanel(logoImg) {
+  const g = new THREE.Group();
+  const W_ = PANEL.x1 - PANEL.x0, H_ = PANEL.z1 - PANEL.z0;
+  const toPx = (x, z) => [(PANEL.x1 - x) * PX, (PANEL.z1 - z) * PX];   // viewer-left = +x
+  // Marshall-style woven diamond grille covering the whole face (TFT window kept)
+  const BORDER = 2.6, PITCH = 2.7, WIRE = 0.75;
+  const drawShape = (c, mode) => {           // mode: 'color' | 'alpha' | 'bump'
+    const w = W_ * PX, h = H_ * PX, b = BORDER * PX;
+    if (mode === 'alpha') { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); }
+    else {
+      c.fillStyle = mode === 'bump' ? '#000' : '#050506'; c.fillRect(0, 0, w, h);
+      const p = PITCH * PX, ww = WIRE * PX;
+      c.save(); c.beginPath(); c.rect(b, b, w - 2 * b, h - 2 * b); c.clip();
+      const strip = (dir, x0) => {             // one diagonal wire at 45deg
+        c.save(); c.translate(x0, 0); c.rotate(dir * Math.PI / 4);
+        if (mode === 'bump') c.fillStyle = '#fff';
+        else { const gr = c.createLinearGradient(-ww / 2, 0, ww / 2, 0);
+          gr.addColorStop(0, '#2a2b2e'); gr.addColorStop(0.5, '#7f8186'); gr.addColorStop(1, '#2a2b2e'); c.fillStyle = gr; }
+        c.fillRect(-ww / 2, -h * 2, ww, h * 4); c.restore();
+      };
+      const n = Math.ceil((w + h) / (p * Math.SQRT2)) + 2;
+      for (let i = -n; i <= n; i++) strip(1, i * p * Math.SQRT2 + w / 2);
+      for (let i = -n; i <= n; i++) strip(-1, i * p * Math.SQRT2 + w / 2);
+      // weave: redraw short segments of the first family on alternate crossings
+      for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+        if ((i + j) & 1) continue;
+        const cx = w / 2 + (i + j) * p * Math.SQRT2 / 2, cy = (j - i) * p * Math.SQRT2 / 2 + h / 2;
+        if (cx < -p || cx > w + p || cy < -p || cy > h + p) continue;
+        c.save(); c.translate(cx, cy); c.rotate(Math.PI / 4);
+        if (mode === 'bump') c.fillStyle = '#fff';
+        else { const gr = c.createLinearGradient(-ww / 2, 0, ww / 2, 0);
+          gr.addColorStop(0, '#2a2b2e'); gr.addColorStop(0.5, '#9a9ca1'); gr.addColorStop(1, '#2a2b2e'); c.fillStyle = gr; }
+        c.fillRect(-ww / 2, -ww * 1.1, ww, ww * 2.2); c.restore();
+      }
+      c.restore();
+      if (mode === 'color') { c.strokeStyle = '#1a1a1c'; c.lineWidth = 0.5 * PX; c.strokeRect(b, b, w - 2 * b, h - 2 * b); }
+    }
+    c.fillStyle = '#000';
+    const [tx, tz] = toPx(TFTG.cx + TFTG.w / 2, TFTG.cz + TFTG.h / 2);
+    c.fillRect(tx, tz, TFTG.w * PX, TFTG.h * PX);
+  };
+  const colTex = canvasTex(W_ * PX, H_ * PX, c => drawShape(c, 'color'));
+  const aTex = canvasTex(W_ * PX, H_ * PX, c => drawShape(c, 'alpha')); aTex.colorSpace = THREE.NoColorSpace;
+  const bTex = canvasTex(W_ * PX, H_ * PX, c => drawShape(c, 'bump')); bTex.colorSpace = THREE.NoColorSpace;
+  const pm = new THREE.MeshStandardMaterial({ map: colTex, alphaMap: aTex, alphaTest: 0.5, bumpMap: bTex, bumpScale: 1.2,
+    metalness: 0.55, roughness: 0.45, side: THREE.DoubleSide });
+  [85, 80].forEach(y => { const p = frontPlane(100, y, 43, W_, H_, pm); p.castShadow = true; p.receiveShadow = true; g.add(p); });
+  const edge = mat(0x0b0b0c, { roughness: 0.6 });
+  g.add(box(15, 185, 80, 85, 9.6, 10, edge), box(15, 185, 80, 85, 76, 76.4, edge), box(14.6, 15, 80, 85, 10, 76, edge), box(185, 185.4, 80, 85, 10, 76, edge));
+  // chrome bezel around the screen
+  const bz = mat(0xd6d8dc, { metalness: 1, roughness: 0.22 }), tl = TFTG.cx - TFTG.w / 2, tr = TFTG.cx + TFTG.w / 2, tb = TFTG.cz - TFTG.h / 2, tt = TFTG.cz + TFTG.h / 2;
+  g.add(box(tl - 1, tr + 1, 85, 85.8, tb - 1, tb, bz), box(tl - 1, tr + 1, 85, 85.8, tt, tt + 1, bz), box(tl - 1, tl, 85, 85.8, tb, tt, bz), box(tr, tr + 1, 85, 85.8, tb, tt, bz));
+  // raised JAMAMP badge (own brand) on the grille, below the screen
+  const badge = canvasTex(1600, 320, (c, w, h) => {
+    c.fillStyle = '#f4efe2'; c.font = '700 230px "PlexThai"'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.shadowColor = 'rgba(0,0,0,.0)'; c.fillText('JAMAMP', w / 2, h / 2 + 10);
+  });
+  const bm = new THREE.MeshStandardMaterial({ map: badge, alphaTest: 0.5, transparent: false, metalness: 0.3, roughness: 0.35, side: THREE.DoubleSide });
+  [86.4, 86.0, 85.6].forEach(y => { const p = frontPlane(100, y, 14.6, 32, 6.4, bm); p.castShadow = true; g.add(p); });
+  // hole walls so the panel reads as 5 mm thick
+  g.add(box(TFTG.cx - TFTG.w / 2, TFTG.cx + TFTG.w / 2, 80, 85, TFTG.cz - TFTG.h / 2 - 0.3, TFTG.cz - TFTG.h / 2, edge));
+  // TFT: glass + pcb inside the panel thickness, screen flush with front
+  g.add(box(TFTG.cx - TFTG.w / 2, TFTG.cx + TFTG.w / 2, 81.6, 84.6, TFTG.cz - TFTG.h / 2, TFTG.cz + TFTG.h / 2, M.glass));
+  const scr = canvasTex(720, 960, (c, w, h) => {
+    const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#0f2746'); bg.addColorStop(1, '#0a1b33');
+    c.fillStyle = bg; c.fillRect(0, 0, w, h); c.textBaseline = 'middle';
+    c.fillStyle = '#9fc6ec'; c.font = '600 34px Segoe UI, Arial'; c.fillText('BT • Connected', 36, 52);
+    c.strokeStyle = '#45c7c0'; c.lineWidth = 4; c.strokeRect(w - 120, 34, 70, 36); c.fillStyle = '#45c7c0';
+    c.fillRect(w - 50, 45, 7, 14); c.fillRect(w - 114, 40, 50, 24);
+    c.fillStyle = 'rgba(159,198,236,.25)'; c.fillRect(36, 92, w - 72, 3);
+    const lw = 620, lh = lw * 216 / 748.8; c.drawImage(logoImg, (w - lw) / 2, 120, lw, lh);
+    [['MUSIC', 0.72, '#2f6fb3'], ['MIC', 0.55, '#2e9e8f'], ['ECHO', 0.40, '#45c7c0']].forEach(([n, v, col], i) => {
+      const y = 380 + i * 135;
+      c.fillStyle = '#9fc6ec'; c.font = '600 40px Segoe UI, Arial'; c.fillText(n, 44, y);
+      c.fillStyle = '#fff'; c.textAlign = 'right'; c.fillText(Math.round(v * 100), w - 44, y); c.textAlign = 'left';
+      c.fillStyle = 'rgba(159,198,236,.18)'; c.fillRect(44, y + 34, w - 88, 40);
+      c.fillStyle = col; c.fillRect(44, y + 34, (w - 88) * v, 40);
+    });
+    c.fillStyle = '#fff'; c.font = '700 50px Segoe UI, Arial'; c.fillText('KEY  +1', 44, 860);
+    c.fillStyle = '#9fc6ec'; c.font = '500 32px Segoe UI, Arial'; c.textAlign = 'right'; c.fillText('v1.0', w - 44, 865);
+  });
+  g.add(frontPlane(TFTG.cx, 84.62, TFTG.cz, TFTA.w, TFTA.h, new THREE.MeshStandardMaterial({ map: scr, emissive: 0xffffff, emissiveMap: scr, emissiveIntensity: 0.9, roughness: 1, envMapIntensity: 0 })));
+  g.add(box(TFTG.cx - 18.5, TFTG.cx + 18.5, 80.2, 81.6, TFTG.cz - 27, TFTG.cz + 27, M.pcbBlack));
+  g.traverse(o => { if (o.isMesh && o.material !== pm) o.castShadow = true; });
+  return { g, pm };
+}
+
+// ---------- 2" speaker (50x50 screw pattern, 57 mm square frame), axis +y, frame against wall y=75 ----------
+function makeSpeaker(cx, cz) {
+  const g = new THREE.Group();
+  const lathe = (pts, m) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 72), m);
+  const s = 28.5, rc = 6, fr = new THREE.Shape();
+  fr.moveTo(-s + rc, -s); fr.lineTo(s - rc, -s); fr.quadraticCurveTo(s, -s, s, -s + rc); fr.lineTo(s, s - rc); fr.quadraticCurveTo(s, s, s - rc, s);
+  fr.lineTo(-s + rc, s); fr.quadraticCurveTo(-s, s, -s, s - rc); fr.lineTo(-s, -s + rc); fr.quadraticCurveTo(-s, -s, -s + rc, -s);
+  const hole = new THREE.Path(); hole.absarc(0, 0, 25.2, 0, Math.PI * 2, true); fr.holes.push(hole);
+  [[25, 25], [-25, 25], [25, -25], [-25, -25]].forEach(([x, y]) => { const h = new THREE.Path(); h.absarc(x, y, 1.6, 0, Math.PI * 2, true); fr.holes.push(h); });
+  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(fr, { depth: 1, bevelEnabled: false, curveSegments: 24 }), M.steel);
+  frame.rotation.x = -Math.PI / 2; frame.position.y = 74; g.add(frame);            // occupies y 74..75
+  g.add(lathe([[23.2, 74.4], [16, 70.5], [9.5, 67]], M.cone));
+  const sur = new THREE.Mesh(new THREE.TorusGeometry(24, 1.1, 12, 72), M.rubber); sur.rotation.x = Math.PI / 2; sur.position.y = 74.5; g.add(sur);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(9.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.black); cap.scale.y = 0.35; cap.position.y = 67; g.add(cap);
+  g.add(lathe([[25.5, 74], [16, 63], [15.5, 61], [15, 61]], new THREE.MeshStandardMaterial({ color: 0x8d939b, metalness: .9, roughness: .4, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })));
+  const mag = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 10, 48), M.black); mag.position.y = 56; g.add(mag);
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(15.5, 15.5, 1.5, 48), M.steel); plate.position.y = 50.3; g.add(plate);
+  const lbl = canvasTex(256, 256, (c) => { c.fillStyle = '#e9e9e9'; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.fill();
+    c.fillStyle = '#222'; c.font = '700 46px Arial'; c.textAlign = 'center'; c.fillText('4Ω 5W', 128, 118); c.font = '32px Arial'; c.fillText('2 inch', 128, 165); });
+  const l = new THREE.Mesh(new THREE.CircleGeometry(11, 48), new THREE.MeshStandardMaterial({ map: lbl, roughness: .6 }));
+  l.rotation.x = Math.PI / 2; l.rotation.z = Math.PI; l.position.y = 49.5; g.add(l);
+  [-1, 1].forEach(s2 => { const t = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4, 0.4), M.brass); t.position.set(s2 * 6, 66, -24); g.add(t); });
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.position.set(cx, 0, cz); return g;
+}
+
+// ---------- proto board + ESP32 DevKit + 2x MAX98357A ----------
+function makeBoards() {
+  const g = new THREE.Group();
+  const bx0 = 117, bx1 = 192, by0 = 4, by1 = 47, bz = 13;
+  const proto = canvasTex(1500, 860, (c, w, h) => {
+    c.fillStyle = '#1f7a3d'; c.fillRect(0, 0, w, h);
+    const p = w / (bx1 - bx0) * 2.54;
+    for (let x = p; x < w - 4; x += p) for (let y = p; y < h - 4; y += p) {
+      c.fillStyle = '#c99a4a'; c.beginPath(); c.arc(x, y, p * 0.36, 0, 7); c.fill();
+      c.fillStyle = '#0d2a14'; c.beginPath(); c.arc(x, y, p * 0.15, 0, 7); c.fill(); }
+  });
+  g.add(box(bx0, bx1, by0, by1, bz, bz + 1.6, [M.pcbBlack, M.pcbBlack, M.pcbBlack, M.pcbBlack, new THREE.MeshStandardMaterial({ map: proto, roughness: .5 }), M.pcbBlack]));
+  [[bx0 + 3, by0 + 3], [bx1 - 3, by0 + 3], [bx0 + 3, by1 - 3], [bx1 - 3, by1 - 3]].forEach(([x, y]) => g.add(cylZ(x, y, 8, bz, 2, M.brass, 6)));
+  const top = bz + 1.6;
+
+  const ex0 = 119, ex1 = 170.5, ey0 = 9, ey1 = 37, ez = top + 8.5;
+  [ey0 + 1.3, ey1 - 1.3].forEach(y => g.add(box(ex0 + 3, ex1 - 3, y - 1.27, y + 1.27, top, ez, M.black)));
+  g.add(box(ex0, ex1, ey0, ey1, ez, ez + 1.6, M.pcbBlack));
+  for (let i = 0; i < 15; i++) [ey0 + 1.3, ey1 - 1.3].forEach(y => g.add(cylZ(ex0 + 7 + i * 2.54, y, ez + 1.6, ez + 1.9, 0.75, M.gold, 12)));
+  const mz = ez + 1.6;
+  g.add(box(ex1 - 18, ex1 + 6.5, ey0 + 5, ey1 - 5, mz, mz + 0.8, M.pcbBlack));
+  const can = canvasTex(640, 512, (c, w, h) => {
+    const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#d8dbe0'); gr.addColorStop(1, '#a9adb4');
+    c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#333'; c.textAlign = 'center';
+    c.font = '700 64px Arial'; c.fillText('ESP-WROOM-32', w / 2, 170);
+    c.font = '40px Arial'; c.fillText('Espressif', w / 2, 260); c.fillText('Wi-Fi + BT/BLE', w / 2, 340);
+  });
+  g.add(box(ex1 - 17, ex1 - 0.5, ey0 + 6, ey1 - 6, mz + 0.8, mz + 3.4, M.metal));
+  const lab = topPlane(ex1 - 8.75, (ey0 + ey1) / 2, mz + 3.42, 16.5, 16, new THREE.MeshStandardMaterial({ map: can, metalness: .6, roughness: .35 }));
+  lab.rotation.z = Math.PI / 2; g.add(lab);
+  g.add(box(ex1 - 1.5, ex1 + 6, ey0 + 5.5, ey1 - 5.5, mz + 0.8, mz + 0.85, M.gold));
+  g.add(box(ex0 - 1, ex0 + 5, 19.3, 26.7, mz, mz + 2.6, M.metal));
+  [[ex0 + 7, 13.5], [ex0 + 7, 32.5]].forEach(([x, y]) => { g.add(box(x - 2, x + 2, y - 1.6, y + 1.6, mz, mz + 1.4, M.metal)); g.add(cylZ(x, y, mz + 1.4, mz + 2.2, 0.9, M.black, 12)); });
+  g.add(box(ex0 + 13, ex0 + 19.5, 17, 23.5, mz, mz + 1.6, M.black));
+  g.add(box(ex0 + 22, ex0 + 26, 18, 28, mz, mz + 1.2, M.black));
+
+  // two MAX98357A (L / R), terminals facing +y
+  const amps = [];
+  [[172.5, 5.5], [172.5, 26]].forEach(([ax0, ay0]) => {
+    const ax1 = ax0 + 17.8, ay1 = ay0 + 19.3, az = top + 2.5;
+    g.add(box(ax0 + 1, ax1 - 1, ay0 + 0.8, ay0 + 3.3, top, az, M.black));
+    g.add(box(ax0, ax1, ay0, ay1, az, az + 1.6, M.pcbPurple));
+    for (let i = 0; i < 7; i++) g.add(cylZ(ax0 + 1.3 + i * 2.54, ay0 + 2, az + 1.6, az + 1.9, 0.7, M.gold, 12));
+    g.add(box(ax0 + 7.4, ax0 + 10.4, ay0 + 8, ay0 + 11, az + 1.6, az + 2.4, M.black));
+    g.add(box(ax0 + 4.6, ax0 + 12.2, ay1 - 7.6, ay1 + 0.2, az + 1.6, az + 11.6, M.blueTerm));
+    [ax0 + 6.5, ax0 + 10.3].forEach(x => g.add(cylZ(x, ay1 - 3.8, az + 11.6, az + 11.8, 1.6, M.metal, 16)));
+    amps.push({ ax0, ay0, ay1, az });
+  });
+  g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  return { g, esp: { ex0, ex1, ey0, ey1, ez }, amps };
+}
+
+// ---------- build scene ----------
+await (async () => { const f = new FontFace('PlexThai', 'url(IBMPlexSansThai-700.ttf)'); await f.load(); document.fonts.add(f); })();
+const logoImg = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'logo_horizontal_dark.png'; });
+const loader = new STLLoader();
+const load = f => new Promise(r => loader.load(f, g => r(toCreasedNormals(g, Math.PI / 5))));
+const [gBody, gBack] = await Promise.all([load('body.stl'), load('back.stl')]);
+
+const bodyMat = mat(0xdde2e8, { roughness: 0.55, side: THREE.DoubleSide });
+const backMat = mat(0x2f6fb3, { roughness: 0.5, side: THREE.DoubleSide });
+const body = new THREE.Mesh(gBody, bodyMat), back = new THREE.Mesh(gBack, backMat);
+[body, back].forEach(m => { m.castShadow = m.receiveShadow = true; scene.add(m); });
+
+const { g: panel, pm: panelMat } = makePanel(logoImg); scene.add(panel);
+const parts = new THREE.Group(); scene.add(parts);
+const spkL = makeSpeaker(45, 45), spkR = makeSpeaker(155, 45); parts.add(spkL, spkR);
+const { g: boards, esp, amps } = makeBoards(); parts.add(boards);
+// speaker wires: amp[0] -> right speaker (x=155), amp[1] -> left speaker (x=45)
+amps.forEach((a, i) => {
+  const tz = a.az + 11.8, sx = i === 0 ? 155 : 45, ty = 66, tzS = 21;
+  const p = (x) => [[x, a.ay1 - 3.8, tz], [x - 2, a.ay1 + 4, tz + 8]];
+  const mid = i === 0 ? [[166, 50, 26], [sx + 3, 60, tzS - 1]] : [[150, 50, 30], [100, 52, 26], [sx + 18, 60, tzS - 1]];
+  parts.add(wire([...p(a.ax0 + 6.5), ...mid, [sx - 6, ty, tzS + 0.5]], 0xd22b2b));
+  parts.add(wire([...p(a.ax0 + 10.3), ...mid.map(([x, y, z]) => [x + 2, y + 1.5, z]), [sx + 6, ty, tzS + 0.5]], 0x202020));
+});
+// TFT -> ESP32 (SPI ribbon through wall slot behind the panel)
+const cols = [0xd22b2b, 0x202020, 0xf2c200, 0x1f9d55, 0x2f6fb3, 0xff7a1a, 0x8e44ad, 0xffffff];
+cols.forEach((c, i) => {
+  const x0 = 95.5 + i * 1.3, x1 = esp.ex0 + 9 + i * 2.54;
+  parts.add(wire([[x0, 75, 52], [x0, 66, 52], [100 + i * 1.3, 52, 50 - i * 0.5], [112 + i * 1.5, 42, 40], [x1, esp.ey1 + 4, esp.ez + 8], [x1, esp.ey1 - 1.3, esp.ez + 2.4]], c, 0.5));
+});
+// I2S jumpers ESP32 -> amps
+amps.forEach((a, k) => [0x2f6fb3, 0x1f9d55, 0xf2c200].forEach((c, i) => {
+  const x0 = esp.ex1 - 4 - (i + 3 * k) * 2.54, y0 = k ? esp.ey1 - 1.3 : esp.ey0 + 1.3, x1 = a.ax0 + 1.3 + i * 2.54 * 2;
+  parts.add(wire([[x0, y0, esp.ez + 2.4], [x0, y0 + (k ? 3 : -3), esp.ez + 7], [x1, a.ay0 - 1, a.az + 7], [x1, a.ay0 + 2, a.az + 2.2]], c, 0.5));
+}));
+
+// ---------- views ----------
+const cam = new THREE.PerspectiveCamera(28, W / H, 5, 5000);
+function shoot(pos, target) { cam.position.set(...pos); cam.up.set(0, 0, 1); cam.lookAt(...target); renderer.render(scene, cam); }
+function setClip(cp) { [bodyMat, backMat, panelMat].forEach(m => { m.clippingPlanes = cp; m.needsUpdate = true; });
+  panel.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = cp; o.material.needsUpdate = true; } }); }
+function ghost(on) {
+  [bodyMat].forEach(m => { m.transparent = on; m.opacity = on ? 0.14 : 1; m.depthWrite = !on; m.needsUpdate = true; });
+  body.castShadow = !on;
+}
+function reset() { body.position.set(0, 0, 0); back.position.set(0, 0, 0); parts.position.set(0, 0, 0); panel.position.set(0, 0, 0); panel.visible = true; back.visible = true; ghost(false); setClip([]); }
+const views = {
+  '01_hero_front': () => { reset(); shoot([330, 470, 250], [100, 42, 36]); },
+  '02_front_straight': () => { reset(); shoot([100, 500, 58], [100, 40, 41]); },
+  '03_xray_inside': () => { reset(); ghost(true); panel.visible = false; shoot([-140, 300, 560], [100, 35, 25]); },
+  '04_cutaway_top': () => { reset(); setClip([new THREE.Plane(new THREE.Vector3(0, 0, -1), 60)]); back.visible = false; shoot([60, -250, 520], [100, 42, 20]); },
+  '05_exploded': () => { reset(); panel.position.set(0, 90, 0); parts.position.set(0, -120, 0); back.position.set(0, -250, 0); shoot([-330, 560, 470], [100, -45, 20]); },
+};
+const qs = new URLSearchParams(location.search), only = qs.get('v');
+for (const [name, fn] of Object.entries(views)) {
+  if (only && only !== name) continue;
+  log('rendering ' + name); fn();
+  if (!qs.has('nosave')) await fetch('/save?name=' + name + '.png', { method: 'POST', body: renderer.domElement.toDataURL('image/png') });
+}
+log('done');
+window.__done = true;
+</script></body></html>

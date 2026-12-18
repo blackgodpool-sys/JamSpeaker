@@ -1,0 +1,23 @@
+   0.8 INFO conn=1 itvl_units=12 itvl_ms=15.00 hold=20 tick_ms=1 poll_ms=5 debounce_ms=20
+   0.8 INFO rate=44100 rb_cap=32768 rb_ms_max=185.76 dma_frames=1920 dma_ms=43.54 thresh=6000 lat=0 buf=0 volume=87
+   0.8 INFO underruns=0 overruns=0
+   0.8 EQ on=1 bass=+0 mid=+0 treble=+0 preset=FLAT peak_db=0.00 rate=44100 saved=0
+   0.8 UI mode=playback sel=- bass=+0 mid=+0 treble=+0 preset=FLAT eq=1 peak_db=0.0 vol=87 playing=1 unsaved=1
+   0.8 LOG counters reset
+   0.8 EVT BUF 376979667 7168 40.63 43.54 0 0
+   0.8 LOG pins watch on -- press each button and watch which one moves
+   0.8 PINS GPIO17=1 GPIO5=1 GPIO18=1 GPIO19=1 GPIO21=1   (1=released 0=pressed)
+  10.1 EVT BUF 386627952 4096 23.22 43.54 0 0
+  20.0 EVT BUF 396605178 6144 34.83 43.54 0 0
+  30.0 EVT BUF 406578597 4096 23.22 43.54 0 0
+  40.0 EVT BUF 416575062 5120 29.02 43.54 0 0
+  50.0 EVT BUF 426612686 5120 29.02 43.54 0 0
+  60.0 EVT BUF 436601578 3072 17.41 43.54 0 0
+  70.0 EVT BUF 446576821 5120 29.02 43.54 0 0
+  80.1 EVT BUF 456623416 6144 34.83 43.54 0 0
+  90.1 EVT BUF 466633825 6144 34.83 43.54 0 0
+ 100.0 EVT BUF 476604042 5120 29.02 43.54 0 0
+ 110.0 EVT BUF 486577709 2048 11.61 43.54 0 0
+ 120.1 EVT BUF 496623083 4096 23.22 43.54 0 0
+ 130.1 EVT BUF 506618348 6144 34.83 43.54 0 0
+ 140.0 EVT BUF 516603088 6144 34.83 43.54 0 0
